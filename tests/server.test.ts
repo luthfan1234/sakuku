@@ -8,7 +8,7 @@ import { accounts, categories, goals, recurring, transactions } from '#lib/serve
 import { dismissDetections, listWaiting, receiveNotification } from '#lib/server/detections.js';
 import { createGoal } from '#lib/server/goals.js';
 import { listDue, processDue, skipDue } from '#lib/server/recurring.js';
-import { assetTarget, balanceHistory, deleteTransaction, lastUsedAccountId, listAccounts, listCategories, listGoals, monthSummary, saveTransaction, searchTransactions, updateTransaction, weekSpending } from '#lib/server/transactions.js';
+import { assetTarget, balanceHistory, deleteTransaction, incomePlan, lastUsedAccountId, listAccounts, listCategories, listGoals, monthSummary, saveTransaction, searchTransactions, updateTransaction, weekSpending } from '#lib/server/transactions.js';
 
 let db: Db;
 const bank = randomUUID();
@@ -54,6 +54,21 @@ it('batas mingguan mulai lagi setiap Senin', () => {
 	// Tidak dibagi per hari: sisanya tetap, jatahnya tidak ada.
 	db.update(categories).set({ perDay: false }).where(eq(categories.id, makan)).run();
 	expect(read('2027-01-25')).toMatchObject({ remaining: 210_000, daily: 0 });
+});
+
+it('gaji diambil dari jadwal, lalu bulan lalu, lalu bulan ini', () => {
+	expect(incomePlan(db, '2027-01-15')).toEqual({ income: 0, month: '2027-01-01', savings: 0 });
+	const masuk = (amount: number, occurredOn: string) => saveTransaction(db, input({ type: 'income', categoryId: gaji, amount, occurredOn }));
+	masuk(4_000_000, '2027-01-10');
+	expect(incomePlan(db, '2027-01-15')).toMatchObject({ income: 4_000_000, month: '2027-01-01' });
+	masuk(4_500_000, '2026-12-31');
+	expect(incomePlan(db, '2027-01-15')).toMatchObject({ income: 4_500_000, month: '2026-12-01' });
+	const id = randomUUID();
+	db.insert(recurring).values({ id, name: 'Gaji', type: 'income', amount: 5_000_000, accountId: bank, categoryId: gaji, frequency: 'monthly', startDate: '2027-01-31', nextDate: '2027-01-31' }).run();
+	db.update(goals).set({ monthlyAmount: 700_000 }).where(eq(goals.id, monitor)).run();
+	expect(incomePlan(db, '2027-01-15')).toEqual({ income: 5_000_000, month: null, savings: 700_000 });
+	db.update(recurring).set({ pausedAt: '2027-01-02' }).where(eq(recurring.id, id)).run();
+	expect(incomePlan(db, '2027-01-15').income).toBe(4_500_000);
 });
 
 describe('menyimpan transaksi', () => {

@@ -7,7 +7,7 @@ import { toCsv } from '#lib/domain/csv.js';
 import { matchAccount, parseAmount, parseNotification, readNotificationBody } from '#lib/domain/notification.js';
 import { parseReceipt } from '#lib/domain/receipt.js';
 import { nextOccurrence, occurrence } from '#lib/domain/schedule.js';
-import { averagePerDay, budgetRange, budgetStatus, categoryAllowance, dailyAllowance, monthStart, savingsRate, weekStart } from '#lib/domain/summary.js';
+import { averagePerDay, budgetRange, budgetStatus, categoryAllowance, dailyAllowance, monthStart, monthlySavings, perMonth, savingsRate, weekStart } from '#lib/domain/summary.js';
 
 it('kalender mulai hari Senin', () => {
 	// 1 Desember 2026 hari Selasa, 1 Februari 2027 hari Senin, 1 Agustus 2027 hari Minggu.
@@ -202,4 +202,13 @@ it('memeriksa jawaban pembaca struk', () => {
 	});
 	expect(parseReceipt({ total: 0 }, [], today)).toBeNull();
 	expect(parseReceipt(null, [], today)).toBeNull();
+});
+
+it('pembagian gaji per bulan', () => {
+	expect(perMonth(5_000_000, 'monthly')).toBe(5_000_000);
+	expect(perMonth(300_000, 'weekly')).toBe(1_300_000);
+	expect(perMonth(1_200_000, 'yearly')).toBe(100_000);
+	// Dana darurat termasuk target aset, jadi tidak dihitung dua kali.
+	expect(monthlySavings({ wishes: 200_000, emergency: 300_000, assets: 1_000_000 })).toBe(1_200_000);
+	expect(monthlySavings({ wishes: 0, emergency: 300_000, assets: 0 })).toBe(300_000);
 });

@@ -70,6 +70,7 @@ Kriteria terima:
 - Tiap kategori menampilkan sisa, batas, dan sisa jatah hari ini jika dihitung per hari. Jatah sehari = sisa anggaran di awal hari dibagi jumlah hari sampai akhir minggu atau bulan, termasuk hari ini, lalu dikurangi yang sudah terpakai hari ini. Yang dihitung hanya kategori yang punya batas dan pilihan **Hitung jatah per hari**-nya nyala, dan namanya disebut.
 - Kategori yang dibuat di tengah minggu atau bulan paling banyak mendapat batas dibagi semua hari di jangka itu, supaya anggaran sebulan tidak menumpuk di hari-hari terakhir.
 - **Hitung jatah per hari** cocok untuk belanja harian seperti makan dan transport. Kategori lain, misalnya pulsa, cukup menampilkan sisanya. Jika tidak ada yang nyala, angka utamanya sisa semua anggaran.
+- **Pembagian per bulan** di Atur anggaran: pemasukan − anggaran − setoran dana = belum dibagi. Pemasukan diambil dari jadwal pemasukan yang berjalan; tanpa jadwal, dari bulan lalu, lalu bulan ini. Batas mingguan dikali 52 dibagi 12. Setoran dana darurat dianggap bagian dari setoran target aset.
 - Status: normal, hampir habis (terpakai ≥ 80%), dan lewat batas (> 100%). Status hampir habis dan lewat batas ditulis dengan teks, tidak hanya warna. Status normal tidak ditulis supaya layarnya ringkas.
 - Pengeluaran dari dana keinginan **tidak** mengurangi anggaran, karena uangnya sudah disisihkan sebelumnya.
 - Perubahan batas berlaku untuk semua minggu dan bulan. Riwayat batas anggaran tidak disimpan di MVP.
@@ -81,6 +82,7 @@ Kriteria terima:
 - [x] Batas Rp210.000 per minggu memberi jatah Rp30.000 di hari Senin. Setelah terpakai Rp20.000, sisa jatah hari itu Rp10.000, dan hari Selasa Rp31.666.
 - [x] Batas mingguan mulai dari penuh lagi setiap Senin.
 - [x] Batas Rp900.000 per bulan yang dibuat 30 Desember memberi jatah Rp29.032, bukan Rp450.000.
+- [x] Gaji Rp5.000.000, anggaran Rp4.000.000, dan setoran Rp700.000 menampilkan belum dibagi Rp300.000.
 - [x] Kategori yang tidak dihitung per hari tidak menambah jatah hari ini.
 
 ### F3. Dana keinginan

@@ -53,7 +53,7 @@ Di kode, buat grain sebagai satu gambar kecil yang diulang, bukan filter SVG lan
 
 - List biasa dengan garis tipis atau jarak. Bukan kartu.
 - Maksimal 1 kartu per layar, dan hanya untuk benda yang memang melayang: notifikasi, struk, sorotan, atau status.
-- Pengecualian: akun di Ringkasan dan halaman Akun memakai kartu bertumpuk seperti dompet. Tiap akun punya warna sendiri (`kartu-1` sampai `kartu-6`, teks putih), akun pertama paling depan. Warna ini hanya untuk kartu akun; sisanya tetap biru. Bahannya kaca berwarna (`kaca-kartu`, 90%), dan pantulannya tidak boleh mengenai teks. Kartu depan memakai proporsi kartu asli, dengan chip, simbol nirsentuh, dan motif timbul yang pudar di belakang teks. Jangan memakai logo bank. Geser kartu depan, atau ketuk kartu di belakang, untuk menggantinya; ketuk kartu depan untuk membuka akunnya.
+- Pengecualian: akun di Ringkasan dan halaman Akun memakai kartu bertumpuk seperti dompet. Tiap akun punya warna sendiri (`kartu-1` sampai `kartu-6`, teks putih), akun pertama paling depan. Warna ini hanya untuk kartu akun; sisanya tetap biru. Bahannya kaca berwarna (`kaca-kartu`, 90%), dan pantulannya tidak boleh mengenai teks. Kartu depan memakai proporsi kartu asli, dengan chip, simbol nirsentuh, dan motif timbul yang pudar di belakang teks. Jangan memakai logo bank. Geser kartu depan, atau ketuk kartu di belakang, untuk menggantinya. Urutannya diingat di perangkat itu. Ketuk kartu depan untuk membuka akunnya.
 - Elemen melayang boleh miring, maksimal 3 derajat. Isian, tombol, dan list tidak pernah miring.
 - Chip, lembar bawah, dan pesan singkat tidak dihitung sebagai kartu.
 

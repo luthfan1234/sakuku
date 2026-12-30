@@ -6,12 +6,13 @@ import { categoryIcons } from '#lib/icons.js';
 import { getDb } from '#lib/server/db/index.js';
 import { categories, recurring } from '#lib/server/db/schema.js';
 import { money } from '#lib/server/goals.js';
-import { listCategories } from '#lib/server/transactions.js';
+import { incomePlan, listCategories } from '#lib/server/transactions.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
 	const date = today();
-	return { date, categories: listCategories(getDb(), date) };
+	const db = getDb();
+	return { date, categories: listCategories(db, date), plan: incomePlan(db, date) };
 };
 
 const STARTER = [

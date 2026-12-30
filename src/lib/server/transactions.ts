@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 import { addDays, periodFor } from '#lib/domain/date.js';
 import { accountBalance, assetsTowardTarget, goalBalance, type Entry } from '#lib/domain/balance.js';
-import { budgetRange, categoryAllowance, monthStart, weekStart } from '#lib/domain/summary.js';
+import { budgetRange, categoryAllowance, monthlySavings, perMonth, monthStart, weekStart } from '#lib/domain/summary.js';
 import { nextOccurrence } from '#lib/domain/schedule.js';
 import type { TransactionInput, TransactionLinks } from '#lib/domain/transaction.js';
 import type { Db } from './db/index.js';
@@ -345,6 +345,33 @@ export function monthSummary(db: Db, date: string) {
 		.sort((a, b) => b.spent - a.spent || b.before - a.before);
 
 	return { ...total, net: total.income - total.routine - total.fromGoals, byCategory };
+}
+
+/**
+ * Gaji dan tabungan per bulan, untuk dibandingkan dengan anggaran. Gaji diambil dari jadwal pemasukan yang berjalan.
+ * Tanpa jadwal, dipakai pemasukan bulan lalu, lalu bulan ini; `month` menyebut bulannya.
+ */
+export function incomePlan(db: Db, date: string) {
+	const scheduled = db
+		.select()
+		.from(recurring)
+		.where(and(eq(recurring.type, 'income'), isNull(recurring.pausedAt), sql`(end_date IS NULL OR end_date >= ${date})`))
+		.all()
+		.reduce((sum, r) => sum + perMonth(r.amount, r.frequency), 0);
+	let income = scheduled;
+	let month: string | null = null;
+	for (const offset of [-1, 0]) {
+		if (income) break;
+		month = monthStart(date, offset);
+		income = monthSummary(db, month).income;
+	}
+	const total = (kind: 'wish' | 'emergency') =>
+		listGoals(db).filter((g) => g.kind === kind && g.balance < g.target).reduce((sum, g) => sum + (g.monthly ?? 0), 0);
+	return {
+		income,
+		month,
+		savings: monthlySavings({ wishes: total('wish'), emergency: total('emergency'), assets: assetTarget(db)?.monthly ?? 0 })
+	};
 }
 
 /** Total saldo di akhir tiap bulan, paling banyak 6 bulan, dimulai saat akun pertama dibuat. */

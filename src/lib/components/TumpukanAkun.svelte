@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+	import { onMount, tick } from 'svelte';
 	import { cubicOut } from 'svelte/easing';
 	import { rupiah } from '#lib/client/privacy.svelte.js';
 
@@ -12,6 +13,24 @@
 	let { accounts, onpick }: { accounts: Account[]; onpick: (id: string) => void } = $props();
 
 	let order = $state<string[]>([]);
+	let ready = false;
+	onMount(async () => {
+		try {
+			order = localStorage.getItem('kartu')?.split(',') ?? [];
+		} catch {
+			// Penyimpanan browser bisa dimatikan. Urutannya kembali ke awal.
+		}
+		await tick();
+		ready = true;
+	});
+	function reorder(next: string[]) {
+		order = next;
+		try {
+			localStorage.setItem('kartu', next.join(','));
+		} catch {
+			// Tidak diingat, tapi tetap berlaku sekarang.
+		}
+	}
 	let dx = $state(0);
 	let dragging = $state(false);
 	let start: { x: number; y: number } | null = null;
@@ -42,20 +61,20 @@
 		start = null;
 		if (!dragging) return;
 		dragging = false;
-		if (e.type === 'pointerup' && Math.abs(dx) > 60) order = dx < 0 ? [...ids.slice(1), ids[0]] : [ids[ids.length - 1], ...ids.slice(0, -1)];
+		if (e.type === 'pointerup' && Math.abs(dx) > 60) reorder(dx < 0 ? [...ids.slice(1), ids[0]] : [ids[ids.length - 1], ...ids.slice(0, -1)]);
 		dx = 0;
 	}
 	function pick(id: string) {
 		if (swiped) swiped = false;
 		else if (id === ids[0]) onpick(id);
-		else order = [id, ...ids.filter((x) => x !== id)];
+		else reorder([id, ...ids.filter((x) => x !== id)]);
 	}
 	/** Kartu meluncur dari tempat lamanya, termasuk dari posisi terakhir jari. */
 	function luncur(_: Element, { from, to }: { from: DOMRect; to: DOMRect }) {
 		const x = from.left - to.left;
 		const y = from.top - to.top;
 		return {
-			duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320,
+			duration: !ready || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 320,
 			easing: cubicOut,
 			css: (_t: number, u: number) => `transform: translate(${x * u}px, ${y * u}px)`
 		};

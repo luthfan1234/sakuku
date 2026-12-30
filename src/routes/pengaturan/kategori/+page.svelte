@@ -1,13 +1,16 @@
 <script lang="ts">
+	import { rupiah } from '#lib/client/privacy.svelte.js';
 	import { enhance } from '$app/forms';
 	import Baris from '#lib/components/Baris.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Ikon from '#lib/components/Ikon.svelte';
 	import Layar from '#lib/components/Layar.svelte';
+	import Mata from '#lib/components/Mata.svelte';
 	import Lembar from '#lib/components/Lembar.svelte';
 	import Nominal from '#lib/components/Nominal.svelte';
+	import { formatMonth } from '#lib/domain/date.js';
 	import { formatRupiah } from '#lib/domain/money.js';
-	import { averagePerDay, type BudgetPeriod } from '#lib/domain/summary.js';
+	import { averagePerDay, perMonth, type BudgetPeriod } from '#lib/domain/summary.js';
 	import { categoryIcons, type IconName } from '#lib/icons.js';
 	import type { PageProps } from './$types';
 
@@ -45,8 +48,9 @@
 		if (result.type === 'success') sheet?.close();
 	});
 	const weekly = $derived(data.categories.some((c) => c.budget && c.period === 'week'));
-	// Batas mingguan dihitung sebagai 52 minggu dibagi 12 bulan.
-	const monthly = $derived(data.categories.reduce((s, c) => s + (c.budget ?? 0) * (c.period === 'week' ? 52 / 12 : 1), 0));
+	const monthly = $derived(data.categories.reduce((s, c) => s + perMonth(c.budget ?? 0, c.period === 'week' ? 'weekly' : 'monthly'), 0));
+	const left = $derived(data.plan.income - monthly - data.plan.savings);
+	const budgetLabel = $derived(weekly ? 'Kira-kira per bulan' : 'Anggaran per bulan');
 	const groups = $derived([
 		{ title: 'Pengeluaran', items: data.categories.filter((c) => c.kind === 'expense') },
 		{ title: 'Pemasukan', items: data.categories.filter((c) => c.kind === 'income') }
@@ -63,8 +67,27 @@
 {/snippet}
 
 <Layar title="Kategori" back="/pengaturan" footer={kaki}>
-	<HeroAngka label={weekly ? 'Kira-kira per bulan' : 'Anggaran per bulan'} value={formatRupiah(Math.round(monthly))} />
+	{#snippet actions()}<Mata />{/snippet}
+	{#if data.plan.income}
+		<HeroAngka label={left < 0 ? 'Yang dibagi melebihi pemasukan' : 'Belum dibagi'} value={rupiah(Math.abs(left))} />
+	{:else}
+		<HeroAngka label={budgetLabel} value={formatRupiah(monthly)} />
+	{/if}
 	<div class="daftar">
+		{#if data.plan.income}
+			<h2 class="title">Pembagian per bulan</h2>
+			<Baris
+				garis={false}
+				name={data.plan.month ? `Pemasukan ${formatMonth(data.plan.month)}` : 'Pemasukan'}
+				sub={data.plan.month ? 'Tambah jadwal gaji supaya lebih pas' : 'Dari jadwal gajimu'}
+				value={rupiah(data.plan.income)}
+				href="/pengaturan/berulang"
+			/>
+			<Baris name="Anggaran" sub={weekly ? 'Kira-kira, karena ada batas mingguan' : null} value={formatRupiah(monthly)} />
+			<Baris name="Setoran dana dan tabungan" value={rupiah(data.plan.savings)} href="/dana" />
+		{:else if data.categories.length}
+			<Baris garis={false} name="Bagi gajimu" sub="Tambah jadwal gaji untuk melihat sisa yang belum dibagi" href="/pengaturan/berulang" />
+		{/if}
 		{#each groups as g (g.title)}
 			{#if g.items.length}
 				<h2 class="title">{g.title}</h2>
@@ -122,7 +145,7 @@
 
 <style>
 	.daftar {
-		margin-top: 72px;
+		margin-top: 112px;
 	}
 	.daftar h2.title {
 		margin: 16px 0 4px;

@@ -57,6 +57,19 @@ export function categoryAllowance(
 	return Math.min(daily, averagePerDay(c.budget, today, c.period) - c.spentToday);
 }
 
+/** Nilai rata-rata per bulan. Setahun dihitung 52 minggu. */
+export function perMonth(amount: number, frequency: 'weekly' | 'monthly' | 'yearly'): number {
+	return Math.round(frequency === 'weekly' ? (amount * 52) / 12 : frequency === 'yearly' ? amount / 12 : amount);
+}
+
+/**
+ * Rencana tabungan per bulan. Setoran dana keinginan sudah terpisah dari target aset, sedangkan dana darurat
+ * termasuk di dalamnya, jadi hanya yang terbesar dari keduanya yang dihitung.
+ */
+export function monthlySavings(plan: { wishes: number; emergency: number; assets: number }): number {
+	return plan.wishes + Math.max(plan.emergency, plan.assets);
+}
+
 /** Tanggal 1 pada bulan yang berjarak `offset` dari bulan `date`. */
 export function monthStart(date: string, offset = 0): string {
 	const [year, month] = date.split('-').map(Number);

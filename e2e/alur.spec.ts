@@ -287,6 +287,13 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	await sheet.getByRole('button', { name: 'Tambah' }).tap();
 	await expect(page.getByRole('button', { name: /Gaji/ })).toBeVisible();
 	await shot(page, '15-jadwal');
+	// Gaji dibagi ke anggaran dan setoran dana.
+	await page.goto('/pengaturan/kategori');
+	const angkaDi = async (teks: RegExp) => Number((await page.locator('main .baris, main .hero-angka').filter({ hasText: teks }).first().innerText()).match(/Rp([\d.]+)/)![1].replaceAll('.', ''));
+	expect(await angkaDi(/Dari jadwal gajimu/)).toBe(3_000_000);
+	expect(await angkaDi(/^\s*Anggaran/)).toBe(1_110_000);
+	expect(await angkaDi(/Belum dibagi/)).toBe(3_000_000 - 1_110_000 - (await angkaDi(/Setoran dana/)));
+	await shot(page, '15b-pembagian-gaji');
 	await page.goto('/tunggu');
 	await page.getByLabel('Nominal').fill('3100000');
 	await page.getByRole('button', { name: 'Simpan ke Gaji' }).tap();
@@ -376,11 +383,19 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 		await page.mouse.up();
 		await page.waitForTimeout(450);
 	};
+	// Dompet Contoh masih di depan sejak dipilih di halaman Akun.
+	await expect(depan).toContainText('Dompet Contoh');
+	await page.getByRole('button', { name: /Bank Contoh/ }).tap();
+	await page.waitForTimeout(400);
 	await expect(depan).toContainText('Bank Contoh');
 	await geser(30);
 	await expect(depan).toContainText('Bank Contoh');
 	await geser(-140);
 	await expect(depan).toContainText('Dompet Contoh');
+	// Urutannya diingat.
+	await page.reload();
+	await expect(depan).toContainText('Dompet Contoh');
+	await page.waitForTimeout(400);
 	await geser(140);
 	await expect(depan).toContainText('Bank Contoh');
 	await expect(page).toHaveURL(/ringkasan/);
