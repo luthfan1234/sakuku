@@ -362,12 +362,17 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	await page.setViewportSize({ width: 393, height: 852 });
 	await page.goto('/ringkasan');
 	await page.getByRole('button', { name: 'Sembunyikan angka' }).tap();
-	for (const url of ['/ringkasan', '/dana', '/anggaran', '/transaksi', '/pengaturan/akun', '/pengaturan/kategori', '/pengaturan/berulang', '/']) {
+	for (const url of ['/ringkasan', '/dana', '/transaksi', '/pengaturan/akun', '/pengaturan/berulang']) {
 		await page.goto(url);
 		await expect(page.locator('html[data-sembunyi]'), url).toHaveCount(0);
 		await expect(page.locator('main'), url).not.toContainText(/\d{1,3}\.\d{3}/);
 		await shot(page, `sembunyi${url.replaceAll('/', '-')}`);
 	}
+	// Anggaran bukan isi dompet, jadi tetap tampil.
+	await page.goto('/anggaran');
+	await expect(page.locator('html[data-sembunyi]')).toHaveCount(0);
+	await expect(page.locator('main')).toContainText(/Rp\d/);
+	await shot(page, 'sembunyi-anggaran');
 	await page.goto('/dana');
 	await page.getByRole('button', { name: 'Tampilkan angka' }).tap();
 	await expect(page.locator('main')).toContainText(/Rp\d/);

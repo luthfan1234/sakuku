@@ -1,10 +1,9 @@
 <script lang="ts">
-	import { angka, rupiah } from '#lib/client/privacy.svelte.js';
 	import Baris from '#lib/components/Baris.svelte';
 	import Layar from '#lib/components/Layar.svelte';
-	import Mata from '#lib/components/Mata.svelte';
 	import Ruas from '#lib/components/Ruas.svelte';
 	import { formatDateInline } from '#lib/domain/date.js';
+	import { formatNumber, formatRupiah } from '#lib/domain/money.js';
 	import { budgetStatus, statusLabel } from '#lib/domain/summary.js';
 	import type { PageProps } from './$types';
 
@@ -28,7 +27,6 @@
 </script>
 
 <Layar title="Anggaran" tab dua={data.budgets.length > 0}>
-	{#snippet actions()}<Mata />{/snippet}
 	{#if data.budgets.length === 0}
 		<div class="kartu mulai">
 			<h2 class="title">Belum ada anggaran</h2>
@@ -46,13 +44,13 @@
 			</svg>
 			<div>
 				<p class="sub">{left < 0 ? 'Lewat' : 'Sisa'} {harian ? 'jatah hari ini' : 'anggaran'}</p>
-				<p class="display">{rupiah(Math.abs(left))}</p>
+				<p class="display">{formatRupiah(Math.abs(left))}</p>
 				<p class="sub untuk">untuk {covers}</p>
 			</div>
 		</div>
 		<div class="jumlah sub tebal angka">
-			<span>Terpakai {harian ? 'hari ini ' : ''}{rupiah(spent)}</span>
-			<span>{harian ? 'Jatah' : 'Batas'} {rupiah(quota)}</span>
+			<span>Terpakai {harian ? 'hari ini ' : ''}{formatRupiah(spent)}</span>
+			<span>{harian ? 'Jatah' : 'Batas'} {formatRupiah(quota)}</span>
 		</div>
 
 		</div>
@@ -60,23 +58,23 @@
 		<h2 class="title">Sisa per kategori</h2>
 		{#each data.budgets as c (c.id)}
 			{const status = $derived(budgetStatus(c.spent, c.budget))}
-			<Baris name={c.name} icon={c.icon} value={`${c.spent > c.budget ? 'Lewat' : 'Sisa'} ${rupiah(Math.abs(c.budget - c.spent))}`}>
+			<Baris name={c.name} icon={c.icon} value={`${c.spent > c.budget ? 'Lewat' : 'Sisa'} ${formatRupiah(Math.abs(c.budget - c.spent))}`}>
 				{#snippet below()}
 					<Ruas percent={(c.spent / c.budget) * 100} tone={tone[status]} tinggi={8} />
 					<span class="sub rinci angka">
 						{#if c.spent >= c.budget}
 							<span>Habis sampai {formatDateInline(c.until)}</span>
 						{:else if c.perDay}
-							<span class="tebal">Hari ini {c.daily < 0 ? 'lewat' : 'sisa'} {angka(Math.abs(c.daily))}</span>
+							<span class="tebal">Hari ini {c.daily < 0 ? 'lewat' : 'sisa'} {formatNumber(Math.abs(c.daily))}</span>
 						{/if}
-						<span class="redup">dari {angka(c.budget)} {c.period === 'week' ? 'minggu ini' : 'bulan ini'}</span>
+						<span class="redup">dari {formatNumber(c.budget)} {c.period === 'week' ? 'minggu ini' : 'bulan ini'}</span>
 					</span>
 					{#if status !== 'normal'}<span class="caption status" style:color={tone[status]}>{statusLabel[status]}</span>{/if}
 				{/snippet}
 			</Baris>
 		{/each}
 		{#each data.free as c (c.id)}
-			<Baris name={c.name} icon={c.icon} value={`Terpakai ${rupiah(c.spent)}`} sub="Bulan ini, tanpa batas" />
+			<Baris name={c.name} icon={c.icon} value={`Terpakai ${formatRupiah(c.spent)}`} sub="Bulan ini, tanpa batas" />
 		{/each}
 		<Baris name="Atur anggaran" href="/pengaturan/kategori" />
 		</div>

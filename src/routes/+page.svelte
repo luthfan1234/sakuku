@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { angka, rupiah } from '#lib/client/privacy.svelte.js';
 	import { goto, refreshAll } from '$app/navigation';
 	import { photo, request } from '#lib/client/api.js';
 	import { newId } from '#lib/client/id.js';
@@ -125,8 +124,8 @@
 					result.remaining == null
 						? ''
 						: result.remaining < 0
-							? `Lewat anggaran ${rupiah(-result.remaining)}`
-							: `Sisa anggaran ${rupiah(result.remaining)}`
+							? `Lewat anggaran ${formatRupiah(-result.remaining)}`
+							: `Sisa anggaran ${formatRupiah(result.remaining)}`
 				]
 					.filter(Boolean)
 					.join(' · ')
@@ -297,7 +296,7 @@
 						<span class="bulatan"><Ikon name={c.icon} isi size={24} /></span>
 						<span class="sub tebal nama">{c.name}</span>
 						<span class={['caption angka', { redup: c.remaining == null || c.remaining >= 0, tebal: c.remaining != null && c.remaining < 0 }]}>
-							{c.remaining == null ? (type === 'expense' ? 'tanpa batas' : '') : `${c.remaining < 0 ? 'lewat' : 'sisa'} ${angka(c.remaining)}`}
+							{c.remaining == null ? (type === 'expense' ? 'tanpa batas' : '') : `${c.remaining < 0 ? 'lewat' : 'sisa'} ${formatNumber(c.remaining)}`}
 						</span>
 					</button>
 				{:else}

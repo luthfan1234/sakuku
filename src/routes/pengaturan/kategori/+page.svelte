@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { rupiah } from '#lib/client/privacy.svelte.js';
 	import { enhance } from '$app/forms';
 	import Baris from '#lib/components/Baris.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
@@ -64,13 +63,13 @@
 {/snippet}
 
 <Layar title="Kategori" back="/pengaturan" footer={kaki}>
-	<HeroAngka label={weekly ? 'Kira-kira per bulan' : 'Anggaran per bulan'} value={rupiah(Math.round(monthly))} />
+	<HeroAngka label={weekly ? 'Kira-kira per bulan' : 'Anggaran per bulan'} value={formatRupiah(Math.round(monthly))} />
 	<div class="daftar">
 		{#each groups as g (g.title)}
 			{#if g.items.length}
 				<h2 class="title">{g.title}</h2>
 				{#each g.items as c, i (c.id)}
-					<Baris garis={i > 0} name={c.name} icon={c.icon} value={c.budget == null ? (c.kind === 'expense' ? 'Tanpa batas' : '') : `${rupiah(c.budget)}/${c.period === 'week' ? 'minggu' : 'bulan'}`} onclick={() => open(c)} />
+					<Baris garis={i > 0} name={c.name} icon={c.icon} value={c.budget == null ? (c.kind === 'expense' ? 'Tanpa batas' : '') : `${formatRupiah(c.budget)}/${c.period === 'week' ? 'minggu' : 'bulan'}`} onclick={() => open(c)} />
 				{/each}
 			{/if}
 		{/each}

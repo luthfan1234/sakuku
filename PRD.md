@@ -195,7 +195,7 @@ Kriteria terima:
 
 Tampil di bagian atas `/ringkasan`: total saldo, kemajuan target aset, dana keinginan, dan grafik kekayaan bersih per bulan. Halaman yang pertama terbuka tetap `/`.
 
-Ikon mata menyembunyikan angka di semua layar, termasuk saldo, dana, anggaran, dan riwayat. Pilihannya diingat di perangkat itu. Isian dan konfirmasi tetap menampilkan angkanya.
+Ikon mata menyembunyikan angka di Ringkasan, Dana, Riwayat, Akun, dan Transaksi berulang sekaligus. Anggaran tetap tampil, karena itu batas buatan sendiri, bukan isi dompet. Pilihannya diingat di perangkat itu. Isian dan konfirmasi tetap menampilkan angkanya.
 
 ### F10. Catat dengan suara
 
