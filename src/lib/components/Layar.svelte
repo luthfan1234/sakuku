@@ -26,7 +26,7 @@
 	} = $props();
 </script>
 
-<svelte:head><title>{title} · Keuangan</title></svelte:head>
+<svelte:head><title>{title} · Sakuku</title></svelte:head>
 
 <div class={['layar', { tab, penuh, dua }]}>
 	<div class={['hero', { pendek: !dua }]} aria-hidden="true"></div>

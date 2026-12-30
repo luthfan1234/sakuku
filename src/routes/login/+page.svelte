@@ -6,11 +6,11 @@
 	let busy = $state(false);
 </script>
 
-<svelte:head><title>Masuk · Keuangan</title></svelte:head>
+<svelte:head><title>Masuk · Sakuku</title></svelte:head>
 
 <main>
 	<img src="/icon-192.png" alt="" width="64" height="64" />
-	<h1 class="headline">Keuangan</h1>
+	<h1 class="headline">Sakuku</h1>
 	<form
 		method="POST"
 		{@attach enhance(() => {

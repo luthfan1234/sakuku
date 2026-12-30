@@ -1,6 +1,6 @@
-# PRD: Aplikasi Keuangan Pribadi
+# PRD: Sakuku, Aplikasi Keuangan Pribadi
 
-Nama aplikasi: belum ditentukan
+Nama aplikasi: Sakuku
 Status: draf 2, 30 Desember 2026
 Pengguna: pemilik aplikasi, satu login, tanpa admin
 Platform: web PWA, dipasang di iPhone dan Android
@@ -374,7 +374,7 @@ Belum:
 | Setoran dana keinginan diambil dari jatah belanja atau tabungan? | Dipilih saat membuat dana. Pilihan tabungan mengurangi setoran target aset |
 | Berapa batas "pembelian besar"? | Rp500.000 |
 | Backup disalin ke mana? | Penyimpanan S3-compatible |
-| Nama dan domain aplikasi? | Belum ada |
+| Domain aplikasi? | Belum ada. Namanya sudah: Sakuku |
 | Bank dan e-wallet apa saja yang dipakai? | Belum ada, butuh contoh notifikasi asli |
 | Layanan AI apa? | SumoPod dengan `claude-haiku-5-5`, karena Gemini menolak lokasi VPS. Kunci dibuat terpisah untuk aplikasi ini |
 | Ada cicilan yang perlu dipantau? | Tidak ada |

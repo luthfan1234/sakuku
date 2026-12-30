@@ -51,7 +51,7 @@
 			<h2 class="title">Baca struk dengan AI</h2>
 			{#if data.receipt}
 				<p class="tebal">Aktif. Ketuk ikon kamera di layar Catat.</p>
-				<p>Di Android, kamu juga bisa membagikan screenshot bukti transfer dari galeri ke aplikasi Keuangan.</p>
+				<p>Di Android, kamu juga bisa membagikan screenshot bukti transfer dari galeri ke aplikasi Sakuku.</p>
 			{:else}
 				<ol>
 					<li>Buat kunci API baru di SumoPod, khusus untuk aplikasi ini.</li>

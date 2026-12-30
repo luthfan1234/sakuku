@@ -1,4 +1,4 @@
-# Keuangan
+# Sakuku
 
 Pencatatan keuangan pribadi untuk satu orang. Fitur ada di `PRD.md`, aturan kode di `AGENTS.md`.
 
