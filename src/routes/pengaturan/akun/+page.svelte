@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { rupiah } from '#lib/client/privacy.svelte.js';
+	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import Arsip from '#lib/components/Arsip.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Layar from '#lib/components/Layar.svelte';
 	import Mata from '#lib/components/Mata.svelte';
@@ -11,6 +15,7 @@
 
 	let { data, form }: PageProps = $props();
 
+	const icons = { bank: 'bank', ewallet: 'wallet', cash: 'money', investment: 'chart' };
 	let sheet = $state<ReturnType<typeof Lembar>>();
 	let editing = $state<(typeof data.accounts)[number] | null>(null);
 	let amount = $state<number | null>(null);
@@ -27,13 +32,23 @@
 	const submit = enhance(() => async ({ result, update }) => {
 		shown = true;
 		await update({ reset: result.type === 'success' });
-		if (result.type === 'success') sheet?.close();
+		if (result.type !== 'success') return;
+		sheet?.close();
+		if (langsung) goto(back);
+	});
+	// Dibuka dari kartu di Ringkasan: langsung ke akunnya, lalu kembali ke sana setelah disimpan.
+	// Dibaca sekali, karena menyimpan form menghapus parameter dari alamatnya.
+	const langsung = page.url.searchParams.get('ubah');
+	const back = langsung ? '/ringkasan' : '/pengaturan';
+	onMount(() => {
+		const a = data.accounts.find((a) => a.id === langsung);
+		if (a) open(a);
 	});
 </script>
 
 {#snippet kaki()}<button class="tombol" onclick={() => open(null)}>Tambah akun</button>{/snippet}
 
-<Layar title="Akun" back="/pengaturan" footer={kaki}>
+<Layar title="Akun" {back} footer={kaki}>
 	{#snippet actions()}<Mata />{/snippet}
 	<HeroAngka label="Total saldo" value={rupiah(data.accounts.reduce((s, a) => s + a.balance, 0))} />
 	{#if data.accounts.length}
@@ -41,6 +56,7 @@
 	{:else}
 		<p class="kosong">Belum ada akun. Tambahkan rekening, e-wallet, atau uang tunaimu, lengkap dengan saldonya sekarang.</p>
 	{/if}
+	<Arsip items={data.archived.map((a) => ({ id: a.id, name: a.name, icon: icons[a.type], sub: types[a.type] }))} />
 </Layar>
 
 <Lembar bind:this={sheet} label={editing ? 'Ubah akun' : 'Tambah akun'}>

@@ -52,8 +52,9 @@
 		<p class={['belum sub', { kosong: data.accounts.length === 0 }]}>Grafiknya muncul setelah kamu mencatat selama dua bulan.</p>
 	{/if}
 
-	{#if data.accounts.length}<div class="kartu-akun"><TumpukanAkun accounts={data.accounts} onpick={() => goto('/pengaturan/akun')} /></div>{/if}
-	{#if data.wishes > 0}<Baris garis={false} name="Dana keinginan di dalamnya" value={rupiah(data.wishes)} />{/if}
+	{#if data.accounts.length}<div class="kartu-akun"><TumpukanAkun accounts={data.accounts} onpick={(id) => goto(`/pengaturan/akun?ubah=${id}`)} /></div>{/if}
+	<Baris garis={false} name="Riwayat transaksi" sub="Lihat, ubah, atau hapus catatan" href="/transaksi" />
+	{#if data.wishes > 0}<Baris name="Dana keinginan di dalamnya" value={rupiah(data.wishes)} />{/if}
 
 	{#if data.assets}
 		<a class="target" href="/dana">
@@ -74,7 +75,6 @@
 	<Baris name="Belanja dari dana" value={rupiah(-s.fromGoals)} />
 	<Baris name={s.net < 0 ? 'Tabungan berkurang' : 'Tabungan bertambah'} value={rupiah(Math.abs(s.net))} />
 	<Baris name="Rasio tabungan" value={rate === null ? '–' : `${rate}%`} sub="Pemasukan dikurangi pengeluaran rutin" />
-	<Baris name="Lihat riwayat" href="/transaksi" />
 
 	{#if s.byCategory.length}
 		<h2 class="title bagian">Per kategori</h2>

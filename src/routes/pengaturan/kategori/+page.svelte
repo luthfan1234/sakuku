@@ -1,6 +1,10 @@
 <script lang="ts">
 	import { rupiah } from '#lib/client/privacy.svelte.js';
+	import { onMount } from 'svelte';
 	import { enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import Arsip from '#lib/components/Arsip.svelte';
 	import Baris from '#lib/components/Baris.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Ikon from '#lib/components/Ikon.svelte';
@@ -45,7 +49,18 @@
 	const submit = enhance(() => async ({ result, update }) => {
 		shown = true;
 		await update({ reset: result.type === 'success' });
-		if (result.type === 'success') sheet?.close();
+		if (result.type !== 'success') return;
+		sheet?.close();
+		if (langsung) goto(back);
+	});
+	// Dibuka dari Anggaran: langsung ke kategorinya, lalu kembali ke sana setelah disimpan.
+	// Dibaca sekali, karena menyimpan form menghapus parameter dari alamatnya.
+	const params = page.url.searchParams;
+	const back = params.get('dari') === 'anggaran' ? '/anggaran' : '/pengaturan';
+	const langsung = params.get('ubah');
+	onMount(() => {
+		const c = data.categories.find((c) => c.id === langsung);
+		if (c) open(c);
 	});
 	const weekly = $derived(data.categories.some((c) => c.budget && c.period === 'week'));
 	const monthly = $derived(data.categories.reduce((s, c) => s + perMonth(c.budget ?? 0, c.period === 'week' ? 'weekly' : 'monthly'), 0));
@@ -58,7 +73,10 @@
 </script>
 
 {#snippet kaki()}
-	{#if data.categories.length === 0}
+	{#if data.categories.length === 0 && data.archived.length}
+		<form method="POST" action="?/restore" {@attach enhance()}><button class="tombol">Kembalikan semua kategori</button></form>
+		<button class="tombol-teks" onclick={() => open(null)}>Buat sendiri</button>
+	{:else if data.categories.length === 0}
 		<form method="POST" action="?/starter" {@attach enhance()}><button class="tombol">Pakai kategori bawaan</button></form>
 		<button class="tombol-teks" onclick={() => open(null)}>Buat sendiri</button>
 	{:else}
@@ -66,7 +84,7 @@
 	{/if}
 {/snippet}
 
-<Layar title="Kategori" back="/pengaturan" footer={kaki}>
+<Layar title="Kategori" {back} footer={kaki}>
 	{#snippet actions()}<Mata />{/snippet}
 	{#if data.plan.income}
 		<HeroAngka label={left < 0 ? 'Yang dibagi melebihi pemasukan' : 'Belum dibagi'} value={rupiah(Math.abs(left))} />
@@ -96,7 +114,10 @@
 				{/each}
 			{/if}
 		{/each}
-		{#if data.categories.length === 0}<p>Belum ada kategori. Mulai dari yang bawaan, lalu ubah sesukamu.</p>{/if}
+		{#if data.categories.length === 0}
+			<p>{data.archived.length ? 'Semua kategorimu sedang diarsipkan.' : 'Belum ada kategori. Mulai dari yang bawaan, lalu ubah sesukamu.'}</p>
+		{/if}
+		<Arsip items={data.archived.map((c) => ({ id: c.id, name: c.name, icon: c.icon, sub: c.kind === 'income' ? 'Pemasukan' : 'Pengeluaran' }))} />
 	</div>
 </Layar>
 

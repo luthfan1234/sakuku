@@ -3,6 +3,7 @@
 	import { refreshAll } from '$app/navigation';
 	import { request } from '#lib/client/api.js';
 	import { newId } from '#lib/client/id.js';
+	import Arsip from '#lib/components/Arsip.svelte';
 	import Baris from '#lib/components/Baris.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Ikon from '#lib/components/Ikon.svelte';
@@ -15,7 +16,7 @@
 	import { today } from '#lib/domain/date.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 	type Goal = (typeof data.goals)[number];
 
 	const percent = (saved: number, target: number) => Math.max(0, Math.min(100, Math.floor((saved / target) * 100)));
@@ -146,6 +147,15 @@
 				<p class="redup">Belum ada dana. <a href="/dana/baru">Buat dana keinginan</a> supaya pembelian besar tidak memotong tabungan.</p>
 			{/if}
 		{/each}
+		<Arsip
+			items={data.archived.map((g) => ({
+				id: g.id,
+				name: g.name,
+				icon: g.kind === 'emergency' ? 'shield' : 'flag',
+				sub: g.kind === 'assets' ? 'Target aset' : g.kind === 'emergency' ? 'Dana darurat' : 'Dana keinginan'
+			}))}
+			message={form?.message}
+		/>
 	</div>
 </Layar>
 

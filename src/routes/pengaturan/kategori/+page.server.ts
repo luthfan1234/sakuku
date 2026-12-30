@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { and, eq, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { today } from '#lib/domain/date.js';
 import { categoryIcons } from '#lib/icons.js';
@@ -12,7 +12,8 @@ import type { Actions, PageServerLoad } from './$types';
 export const load: PageServerLoad = () => {
 	const date = today();
 	const db = getDb();
-	return { date, categories: listCategories(db, date), plan: incomePlan(db, date) };
+	const archived = db.select({ id: categories.id, name: categories.name, icon: categories.icon, kind: categories.kind }).from(categories).where(isNotNull(categories.archivedAt)).orderBy(sql`rowid`).all();
+	return { date, archived, categories: listCategories(db, date), plan: incomePlan(db, date) };
 };
 
 const STARTER = [
@@ -33,14 +34,15 @@ function read(form: FormData) {
 	return { name, icon, budget: money(form, 'budget'), budgetPeriod, perDay: form.get('perDay') === 'on' };
 }
 const isDuplicate = (e: unknown) => e instanceof Error && /UNIQUE/.test(`${e.message} ${e.cause}`);
-const DUPLICATE = 'Nama itu sudah dipakai, mungkin oleh kategori yang sudah diarsipkan.';
+const DUPLICATE = 'Nama itu sudah dipakai, mungkin oleh kategori di bagian Diarsipkan.';
 
 export const actions: Actions = {
 	starter: () => {
 		getDb()
 			.insert(categories)
 			.values(STARTER.map(([name, kind, icon]) => ({ id: randomUUID(), name, kind, icon, perDay: icon === 'food' || icon === 'move' })))
-			.onConflictDoNothing()
+			// Yang namanya sama dan sudah diarsipkan dikembalikan, lengkap dengan batasnya.
+			.onConflictDoUpdate({ target: [categories.name, categories.kind], set: { archivedAt: null } })
 			.run();
 	},
 
@@ -76,6 +78,16 @@ export const actions: Actions = {
 			if (!isDuplicate(e)) throw e;
 			return fail(400, { message: DUPLICATE });
 		}
+	},
+
+	/** Mengembalikan satu kategori, atau semuanya jika tanpa id. */
+	restore: async ({ request }) => {
+		const id = (await request.formData()).get('id');
+		getDb()
+			.update(categories)
+			.set({ archivedAt: null })
+			.where(and(isNotNull(categories.archivedAt), id === null ? undefined : eq(categories.id, String(id))))
+			.run();
 	},
 
 	archive: async ({ request }) => {

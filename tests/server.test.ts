@@ -6,7 +6,7 @@ import { clearAttempts, createSession, isValidSession, takeAttempt, verifyPasswo
 import { openDb, type Db } from '#lib/server/db/index.js';
 import { accounts, categories, goals, recurring, transactions } from '#lib/server/db/schema.js';
 import { dismissDetections, listWaiting, receiveNotification } from '#lib/server/detections.js';
-import { createGoal } from '#lib/server/goals.js';
+import { archiveGoal, createGoal, listArchivedGoals, restoreGoal } from '#lib/server/goals.js';
 import { listDue, processDue, skipDue } from '#lib/server/recurring.js';
 import { assetTarget, balanceHistory, deleteTransaction, incomePlan, lastUsedAccountId, listAccounts, listCategories, listGoals, monthSummary, saveTransaction, searchTransactions, updateTransaction, weekSpending } from '#lib/server/transactions.js';
 
@@ -69,6 +69,20 @@ it('gaji diambil dari jadwal, lalu bulan lalu, lalu bulan ini', () => {
 	expect(incomePlan(db, '2027-01-15')).toEqual({ income: 5_000_000, month: null, savings: 700_000 });
 	db.update(recurring).set({ pausedAt: '2027-01-02' }).where(eq(recurring.id, id)).run();
 	expect(incomePlan(db, '2027-01-15').income).toBe(4_500_000);
+});
+
+it('dana yang diarsipkan bisa dikembalikan', () => {
+	archiveGoal(db, monitor);
+	expect(listArchivedGoals(db).map((g) => g.id)).toEqual([monitor]);
+	db.update(accounts).set({ archivedAt: '2027-01-01' }).where(eq(accounts.id, rdpu)).run();
+	expect(restoreGoal(db, monitor)).toContain('RDPU');
+	db.update(accounts).set({ archivedAt: null }).where(eq(accounts.id, rdpu)).run();
+	expect(restoreGoal(db, monitor)).toBeNull();
+	expect(listGoals(db).map((g) => g.id)).toEqual([monitor]);
+	// Hanya boleh ada satu target aset yang aktif.
+	archiveGoal(db, aset);
+	db.insert(goals).values({ id: randomUUID(), name: 'Aset baru', kind: 'assets', targetAmount: 1 }).run();
+	expect(restoreGoal(db, aset)).toContain('target aset lain');
 });
 
 describe('menyimpan transaksi', () => {

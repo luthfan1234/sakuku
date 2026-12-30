@@ -1,5 +1,5 @@
 import { fail } from '@sveltejs/kit';
-import { and, eq, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, or, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { today } from '#lib/domain/date.js';
 import { getDb } from '#lib/server/db/index.js';
@@ -8,7 +8,13 @@ import { money } from '#lib/server/goals.js';
 import { listAccounts, listGoals } from '#lib/server/transactions.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = () => ({ accounts: listAccounts(getDb()) });
+export const load: PageServerLoad = () => {
+	const db = getDb();
+	return {
+		accounts: listAccounts(db),
+		archived: db.select({ id: accounts.id, name: accounts.name, type: accounts.type }).from(accounts).where(isNotNull(accounts.archivedAt)).orderBy(sql`rowid`).all()
+	};
+};
 
 const TYPES = ['bank', 'cash', 'ewallet', 'investment'] as const;
 const isDuplicate = (e: unknown) => e instanceof Error && /UNIQUE/.test(`${e.message} ${e.cause}`);
@@ -24,7 +30,7 @@ export const actions: Actions = {
 			getDb().insert(accounts).values({ id: randomUUID(), name, type, openingBalance: opening ?? 0 }).run();
 		} catch (e) {
 			if (!isDuplicate(e)) throw e;
-			return fail(400, { message: 'Nama itu sudah dipakai, mungkin oleh akun yang sudah diarsipkan.' });
+			return fail(400, { message: 'Nama itu sudah dipakai, mungkin oleh akun di bagian Diarsipkan.' });
 		}
 	},
 
@@ -47,6 +53,10 @@ export const actions: Actions = {
 			db.insert(transactions)
 				.values({ id: randomUUID(), type: 'adjustment', amount: difference, occurredOn: today(), accountId: account.id })
 				.run();
+	},
+
+	restore: async ({ request }) => {
+		getDb().update(accounts).set({ archivedAt: null }).where(eq(accounts.id, String((await request.formData()).get('id')))).run();
 	},
 
 	archive: async ({ request }) => {

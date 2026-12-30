@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Baris from '#lib/components/Baris.svelte';
+	import Ikon from '#lib/components/Ikon.svelte';
 	import Layar from '#lib/components/Layar.svelte';
 	import Ruas from '#lib/components/Ruas.svelte';
 	import { formatDateInline } from '#lib/domain/date.js';
@@ -23,15 +24,17 @@
 		counted.length > 2 ? `${counted.length} kategori ${harian ? 'harian' : 'berbatas'}` : counted.map((c) => c.name).join(' dan ')
 	);
 	const tone = { normal: 'var(--blue)', near: 'var(--warn)', over: 'var(--bad)' };
+	const ubah = (id: string) => `/pengaturan/kategori?dari=anggaran&ubah=${id}`;
 	const arc = 'M24 172A156 156 0 0 1 337 172';
 </script>
 
 <Layar title="Anggaran" tab dua={data.budgets.length > 0}>
+	{#snippet actions()}<a class="bulat" href="/pengaturan/kategori?dari=anggaran" aria-label="Atur anggaran"><Ikon name="edit" /></a>{/snippet}
 	{#if data.budgets.length === 0}
 		<div class="kartu mulai">
 			<h2 class="title">Belum ada anggaran</h2>
 			<p class="redup">Beri batas per bulan untuk kategori yang ingin kamu jaga.</p>
-			<a class="tombol" href="/pengaturan/kategori">Atur anggaran</a>
+			<a class="tombol" href="/pengaturan/kategori?dari=anggaran">Atur anggaran</a>
 		</div>
 	{:else}
 		<div class="kolom">
@@ -58,7 +61,7 @@
 		<h2 class="title">Sisa per kategori</h2>
 		{#each data.budgets as c (c.id)}
 			{const status = $derived(budgetStatus(c.spent, c.budget))}
-			<Baris name={c.name} icon={c.icon} value={`${c.spent > c.budget ? 'Lewat' : 'Sisa'} ${formatRupiah(Math.abs(c.budget - c.spent))}`}>
+			<Baris href={ubah(c.id)} name={c.name} icon={c.icon} value={`${c.spent > c.budget ? 'Lewat' : 'Sisa'} ${formatRupiah(Math.abs(c.budget - c.spent))}`}>
 				{#snippet below()}
 					<Ruas percent={(c.spent / c.budget) * 100} tone={tone[status]} tinggi={8} />
 					<span class="sub rinci angka">
@@ -74,9 +77,9 @@
 			</Baris>
 		{/each}
 		{#each data.free as c (c.id)}
-			<Baris name={c.name} icon={c.icon} value={`Terpakai ${formatRupiah(c.spent)}`} sub="Bulan ini, tanpa batas" />
+			<Baris href={ubah(c.id)} name={c.name} icon={c.icon} value={`Terpakai ${formatRupiah(c.spent)}`} sub="Bulan ini, tanpa batas" />
 		{/each}
-		<Baris name="Atur anggaran" href="/pengaturan/kategori" />
+		<Baris name="Atur anggaran" href="/pengaturan/kategori?dari=anggaran" />
 		</div>
 	{/if}
 </Layar>

@@ -70,6 +70,7 @@ Kriteria terima:
 - Tiap kategori menampilkan sisa, batas, dan sisa jatah hari ini jika dihitung per hari. Jatah sehari = sisa anggaran di awal hari dibagi jumlah hari sampai akhir minggu atau bulan, termasuk hari ini, lalu dikurangi yang sudah terpakai hari ini. Yang dihitung hanya kategori yang punya batas dan pilihan **Hitung jatah per hari**-nya nyala, dan namanya disebut.
 - Kategori yang dibuat di tengah minggu atau bulan paling banyak mendapat batas dibagi semua hari di jangka itu, supaya anggaran sebulan tidak menumpuk di hari-hari terakhir.
 - **Hitung jatah per hari** cocok untuk belanja harian seperti makan dan transport. Kategori lain, misalnya pulsa, cukup menampilkan sisanya. Jika tidak ada yang nyala, angka utamanya sisa semua anggaran.
+- Mengetuk kategori di `/anggaran` langsung membuka form ubahnya, dan kembali ke sana setelah disimpan. Kartu depan di `/ringkasan` bekerja sama untuk akun.
 - **Pembagian per bulan** di Atur anggaran: pemasukan − anggaran − setoran dana = belum dibagi. Pemasukan diambil dari jadwal pemasukan yang berjalan; tanpa jadwal, dari bulan lalu, lalu bulan ini. Batas mingguan dikali 52 dibagi 12. Setoran dana darurat dianggap bagian dari setoran target aset.
 - Status: normal, hampir habis (terpakai ≥ 80%), dan lewat batas (> 100%). Status hampir habis dan lewat batas ditulis dengan teks, tidak hanya warna. Status normal tidak ditulis supaya layarnya ringkas.
 - Pengeluaran dari dana keinginan **tidak** mengurangi anggaran, karena uangnya sudah disisihkan sebelumnya.
@@ -148,7 +149,7 @@ Kriteria terima:
 ### F6. Pendukung
 
 - Riwayat transaksi: cari, saring, ubah, dan hapus.
-- Kelola akun dan kategori. Data yang sudah dipakai diarsipkan, tidak dihapus.
+- Kelola akun dan kategori. Data yang sudah dipakai diarsipkan, tidak dihapus. Yang diarsipkan tampil di bagian **Diarsipkan** di halamannya dan bisa dikembalikan, lengkap dengan batas dan catatannya.
 - Penyesuaian saldo, misalnya untuk bunga reksa dana pasar uang.
 - Ekspor semua transaksi ke CSV.
 - Pilihan tampilan: ikuti perangkat, terang, atau gelap. Disimpan di perangkat itu saja.
