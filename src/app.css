@@ -17,7 +17,6 @@
 	--tile: light-dark(#E4EEFF, #2B3547);
 	--field: light-dark(#EDF3FD, #23262D);
 	--track: light-dark(#DCE4F0, #3D434E);
-	--empty: light-dark(rgba(255,255,255,.72), #3D434E);
 	--btn: light-dark(#1D66EE, #1D66EE);
 	--btn-ink: light-dark(#FFFFFF, #FFFFFF);
 	--chip-on: light-dark(#FFFFFF, #FFFFFF);
@@ -31,6 +30,16 @@
 	--hero: radial-gradient(230px 210px at 100% -10px, light-dark(rgba(235,235,255,0.34), rgba(235,235,255,0.14)), light-dark(rgba(235,235,255,0), rgba(235,235,255,0))), radial-gradient(200px 190px at 0px 410px, light-dark(rgba(222,206,255,0.42), rgba(190,170,255,0.1)), light-dark(rgba(222,206,255,0), rgba(190,170,255,0))), linear-gradient(light-dark(#1B65F5, #0D3FA6) 0px, light-dark(#1D69F8, #0F4AB2) 210px, light-dark(#3F97FC, #15589F) 262px, light-dark(#7CC1FF, #174E86) 310px, light-dark(#B2DAFF, #183F66) 370px, light-dark(#DAEEFF, #19304A) 450px, light-dark(#FFFFFF, #17191E) 570px);
 	/* Layar list dan form: birunya lebih pendek, supaya teks gelap tidak jatuh di atas biru tua. */
 	--hero-pendek: radial-gradient(230px 210px at 100% -10px, light-dark(rgba(235,235,255,0.34), rgba(235,235,255,0.14)), light-dark(rgba(235,235,255,0), rgba(235,235,255,0))), radial-gradient(200px 190px at 0px 410px, light-dark(rgba(222,206,255,0.42), rgba(190,170,255,0.1)), light-dark(rgba(222,206,255,0), rgba(190,170,255,0))), linear-gradient(light-dark(#1B65F5, #0D3FA6) 0px, light-dark(#1D69F8, #0F4AB2) 180px, light-dark(#4A9DFC, #15589F) 240px, light-dark(#8CC8FF, #174E86) 290px, light-dark(#BCDFFF, #183F66) 350px, light-dark(#DFF0FF, #19304A) 430px, light-dark(#FFFFFF, #17191E) 540px);
+	/* Kartu akun. Teksnya putih, kontras minimal 4,5:1 di kedua mode. */
+	--kartu-1: #143A86;
+	--kartu-2: #0A695C;
+	--kartu-3: #6246D9;
+	--kartu-4: #A04507;
+	--kartu-5: #B4326B;
+	--kartu-6: #1856CB;
+	--kaca-kartu: 90%;
+	--chip-emas: #E3BC5C;
+	--chip-garis: #8A6417;
 	--kartu-shadow: 0 10px 28px light-dark(rgba(14, 60, 170, 0.12), transparent);
 	--judul: 'Schibsted Grotesk', system-ui, sans-serif;
 	--teks: 'Geist', system-ui, sans-serif;
@@ -59,6 +68,7 @@
 	:root {
 		--kaca: var(--card);
 		--kaca-tebal: var(--card);
+		--kaca-kartu: 100%;
 		--buram: none;
 	}
 }

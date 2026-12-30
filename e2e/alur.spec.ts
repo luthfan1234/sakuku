@@ -47,6 +47,11 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	}
 	await shot(page, '02-akun');
 	// Menyesuaikan saldo.
+	// Ketukan pertama memajukan kartunya, ketukan kedua membukanya.
+	await page.getByRole('button', { name: /Dompet Contoh/ }).tap();
+	await expect(sheet).toHaveCount(0);
+	await expect(page.locator('.akun.depan')).toContainText('Dompet Contoh');
+	await page.waitForTimeout(400);
 	await page.getByRole('button', { name: /Dompet Contoh/ }).tap();
 	await sheet.getByLabel('Saldo sekarang').fill('250000');
 	await shot(page, '03-akun-ubah');
@@ -361,6 +366,25 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	}
 	await page.setViewportSize({ width: 393, height: 852 });
 	await page.goto('/ringkasan');
+	const depan = page.locator('.akun.depan');
+	const geser = async (x: number) => {
+		const box = (await depan.boundingBox())!;
+		await page.mouse.move(box.x + 180, box.y + 100);
+		await page.mouse.down();
+		await page.mouse.move(box.x + 180 + x, box.y + 104, { steps: 6 });
+		if (Math.abs(x) > 60) await shot(page, 'kartu-digeser');
+		await page.mouse.up();
+		await page.waitForTimeout(450);
+	};
+	await expect(depan).toContainText('Bank Contoh');
+	await geser(30);
+	await expect(depan).toContainText('Bank Contoh');
+	await geser(-140);
+	await expect(depan).toContainText('Dompet Contoh');
+	await geser(140);
+	await expect(depan).toContainText('Bank Contoh');
+	await expect(page).toHaveURL(/ringkasan/);
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	await page.getByRole('button', { name: 'Sembunyikan angka' }).tap();
 	for (const url of ['/ringkasan', '/dana', '/transaksi', '/pengaturan/akun', '/pengaturan/berulang']) {
 		await page.goto(url);

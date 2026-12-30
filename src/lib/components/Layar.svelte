@@ -43,6 +43,8 @@
 	.layar {
 		position: relative;
 		isolation: isolate;
+		/* Kartu akun yang digeser boleh lewat tepi layar tanpa membuat halaman melebar. */
+		overflow-x: clip;
 		min-height: 100svh;
 		max-width: 480px;
 		margin: 0 auto;

@@ -1,17 +1,15 @@
 <script lang="ts">
 	import { rupiah } from '#lib/client/privacy.svelte.js';
 	import { enhance } from '$app/forms';
-	import Baris from '#lib/components/Baris.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Layar from '#lib/components/Layar.svelte';
 	import Mata from '#lib/components/Mata.svelte';
 	import Lembar from '#lib/components/Lembar.svelte';
 	import Nominal from '#lib/components/Nominal.svelte';
+	import TumpukanAkun, { accountTypes as types } from '#lib/components/TumpukanAkun.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
-	const types = { bank: 'Bank', ewallet: 'E-wallet', cash: 'Tunai', investment: 'Investasi' };
-	const icons = { bank: 'bank', ewallet: 'wallet', cash: 'money', investment: 'chart' };
 
 	let sheet = $state<ReturnType<typeof Lembar>>();
 	let editing = $state<(typeof data.accounts)[number] | null>(null);
@@ -38,13 +36,11 @@
 <Layar title="Akun" back="/pengaturan" footer={kaki}>
 	{#snippet actions()}<Mata />{/snippet}
 	<HeroAngka label="Total saldo" value={rupiah(data.accounts.reduce((s, a) => s + a.balance, 0))} />
-	<div class="daftar">
-		{#each data.accounts as a, i (a.id)}
-			<Baris garis={i > 0} name={a.name} sub={types[a.type]} icon={icons[a.type]} value={rupiah(a.balance)} onclick={() => open(a)} />
-		{:else}
-			<p>Belum ada akun. Tambahkan rekening, e-wallet, atau uang tunaimu, lengkap dengan saldonya sekarang.</p>
-		{/each}
-	</div>
+	{#if data.accounts.length}
+		<div class="kartu-akun"><TumpukanAkun accounts={data.accounts} onpick={(id) => open(data.accounts.find((a) => a.id === id) ?? null)} /></div>
+	{:else}
+		<p class="kosong">Belum ada akun. Tambahkan rekening, e-wallet, atau uang tunaimu, lengkap dengan saldonya sekarang.</p>
+	{/if}
 </Layar>
 
 <Lembar bind:this={sheet} label={editing ? 'Ubah akun' : 'Tambah akun'}>
@@ -78,7 +74,10 @@
 </Lembar>
 
 <style>
-	.daftar {
+	.kartu-akun {
+		margin-top: 28px;
+	}
+	.kosong {
 		margin-top: 124px;
 	}
 	form {

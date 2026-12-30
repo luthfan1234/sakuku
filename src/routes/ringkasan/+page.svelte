@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
 	import { isHidden, rupiah } from '#lib/client/privacy.svelte.js';
 	import Baris from '#lib/components/Baris.svelte';
 	import GrafikGaris from '#lib/components/GrafikGaris.svelte';
@@ -7,6 +8,7 @@
 	import Mata from '#lib/components/Mata.svelte';
 	import Layar from '#lib/components/Layar.svelte';
 	import Ruas from '#lib/components/Ruas.svelte';
+	import TumpukanAkun from '#lib/components/TumpukanAkun.svelte';
 	import { formatMonth, formatShortDate } from '#lib/domain/date.js';
 	import { savingsRate } from '#lib/domain/summary.js';
 	import type { PageProps } from './$types';
@@ -47,13 +49,16 @@
 	{#if data.history.length > 1}
 		<GrafikGaris points={data.history} when={formatShortDate(data.today)} value={rupiah(data.total)} />
 	{:else}
-		<p class="belum sub">Grafiknya muncul setelah kamu mencatat selama dua bulan.</p>
+		<p class={['belum sub', { kosong: data.accounts.length === 0 }]}>Grafiknya muncul setelah kamu mencatat selama dua bulan.</p>
 	{/if}
+
+	{#if data.accounts.length}<div class="kartu-akun"><TumpukanAkun accounts={data.accounts} onpick={() => goto('/pengaturan/akun')} /></div>{/if}
+	{#if data.wishes > 0}<Baris garis={false} name="Dana keinginan di dalamnya" value={rupiah(data.wishes)} />{/if}
 
 	{#if data.assets}
 		<a class="target" href="/dana">
 			<span class="tebal"><span>Target aset {rupiah(data.assets.target)}</span><span>{reached}%</span></span>
-			<Ruas percent={reached} hero />
+			<Ruas percent={reached} />
 		</a>
 	{/if}
 
@@ -77,19 +82,19 @@
 			<Baris name={c.name} icon={c.icon} value={rupiah(c.spent)} sub={compare(c.spent, c.before)} />
 		{/each}
 	{/if}
-
-	{#if data.accounts.length}<h2 class="title bagian">Akun</h2>{/if}
-	{#each data.accounts as a (a.id)}
-		<Baris name={a.name} value={rupiah(a.balance)} />
-	{/each}
-	{#if data.wishes > 0}<Baris name="Dana keinginan di dalamnya" value={rupiah(data.wishes)} />{/if}
 	</div>
 </Layar>
 
 <style>
 	.belum {
-		margin: 16px 0 80px;
+		margin: 16px 0 0;
 		color: #fff;
+	}
+	.belum.kosong {
+		margin-bottom: 80px;
+	}
+	.kartu-akun {
+		margin: 24px 0 8px;
 	}
 	.target {
 		margin: 16px 0 4px;

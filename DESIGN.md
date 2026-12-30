@@ -53,6 +53,7 @@ Di kode, buat grain sebagai satu gambar kecil yang diulang, bukan filter SVG lan
 
 - List biasa dengan garis tipis atau jarak. Bukan kartu.
 - Maksimal 1 kartu per layar, dan hanya untuk benda yang memang melayang: notifikasi, struk, sorotan, atau status.
+- Pengecualian: akun di Ringkasan dan halaman Akun memakai kartu bertumpuk seperti dompet. Tiap akun punya warna sendiri (`kartu-1` sampai `kartu-6`, teks putih), akun pertama paling depan. Warna ini hanya untuk kartu akun; sisanya tetap biru. Bahannya kaca berwarna (`kaca-kartu`, 90%), dan pantulannya tidak boleh mengenai teks. Kartu depan memakai proporsi kartu asli, dengan chip, simbol nirsentuh, dan motif timbul yang pudar di belakang teks. Jangan memakai logo bank. Geser kartu depan, atau ketuk kartu di belakang, untuk menggantinya; ketuk kartu depan untuk membuka akunnya.
 - Elemen melayang boleh miring, maksimal 3 derajat. Isian, tombol, dan list tidak pernah miring.
 - Chip, lembar bawah, dan pesan singkat tidak dihitung sebagai kartu.
 
@@ -69,7 +70,7 @@ Gaya kaca seperti iOS: permukaan tembus, tepi terang tipis, dan kilau di sisi at
 | `tepi` | `rgba(255,255,255,.75)` | `rgba(255,255,255,.16)` | Tepi kaca |
 | `tepi-hero` | `rgba(255,255,255,.34)` | `rgba(255,255,255,.18)` | Tepi tombol dan chip di atas hero |
 
-- `backdrop-filter` hanya untuk yang dilewati isi lain: tab bar, lembar bawah, dan pesan singkat. Di atas gradien polos efeknya tidak terlihat dan hanya membebani HP.
+- `backdrop-filter` hanya untuk yang menutupi isi lain: tab bar, lembar bawah, pesan singkat, dan kartu akun yang bertumpuk. Di atas gradien polos efeknya tidak terlihat dan hanya membebani HP.
 - Di Catat, tombol mikrofon ada di sebelah tanggal dan akun, seukuran keduanya.
 - Di Catat, tombol angka duduk di satu panel kaca dan nominalnya diberi kursor berkedip.
 - List tetap tanpa kaca. Tombol utama tetap padat.
@@ -105,7 +106,6 @@ Semua warna lewat token. Jangan menulis kode warna langsung di komponen. Mode ge
 | `tile` | `#E4EEFF` | `#2B3547` | Bulatan ikon |
 | `field` | `#EDF3FD` | `#23262D` | Kolom cari |
 | `track` | `#DCE4F0` | `#3D434E` | Ruas kosong |
-| `empty` | `rgba(255,255,255,.72)` | `#3D434E` | Ruas kosong di atas hero |
 | `btn` | `#1D66EE` | `#1D66EE` | Tombol utama |
 | `btn-ink` | `#FFFFFF` | `#FFFFFF` | Teks tombol utama. Di halaman masuk dibalik jadi tombol putih, karena latarnya biru |
 | `chip-on` | `#FFFFFF` | `#FFFFFF` | Chip aktif |

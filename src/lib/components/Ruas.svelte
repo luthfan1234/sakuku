@@ -1,11 +1,11 @@
 <script lang="ts">
 	// Progres beruas: satu ruas sama dengan 4%.
-	let { percent, tone = 'var(--blue)', tinggi = 16, hero = false }: { percent: number; tone?: string; tinggi?: number; hero?: boolean } = $props();
+	let { percent, tone = 'var(--blue)', tinggi = 16 }: { percent: number; tone?: string; tinggi?: number } = $props();
 	const on = $derived(percent > 0 ? Math.min(25, Math.max(1, Math.round(percent / 4))) : 0);
 </script>
 
 <span class="ruas" aria-hidden="true" style:--t="{tinggi}px">
-	{#each { length: 25 }, i (i)}<span style:background={i < on ? tone : hero ? 'var(--empty)' : 'var(--track)'}></span>{/each}
+	{#each { length: 25 }, i (i)}<span style:background={i < on ? tone : 'var(--track)'}></span>{/each}
 </span>
 
 <style>
