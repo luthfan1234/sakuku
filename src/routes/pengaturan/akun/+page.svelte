@@ -4,7 +4,7 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import Arsip from '#lib/components/Arsip.svelte';
+	import Hapus from '#lib/components/Hapus.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Layar from '#lib/components/Layar.svelte';
 	import Mata from '#lib/components/Mata.svelte';
@@ -15,7 +15,6 @@
 
 	let { data, form }: PageProps = $props();
 
-	const icons = { bank: 'bank', ewallet: 'wallet', cash: 'money', investment: 'chart' };
 	let sheet = $state<ReturnType<typeof Lembar>>();
 	let editing = $state<(typeof data.accounts)[number] | null>(null);
 	let amount = $state<number | null>(null);
@@ -56,7 +55,6 @@
 	{:else}
 		<p class="kosong">Belum ada akun. Tambahkan rekening, e-wallet, atau uang tunaimu, lengkap dengan saldonya sekarang.</p>
 	{/if}
-	<Arsip items={data.archived.map((a) => ({ id: a.id, name: a.name, icon: icons[a.type], sub: types[a.type] }))} />
 </Layar>
 
 <Lembar bind:this={sheet} label={editing ? 'Ubah akun' : 'Tambah akun'}>
@@ -81,7 +79,9 @@
 			<button class="tombol">{editing ? 'Simpan' : 'Tambah'}</button>
 		</form>
 	{/key}
-	{#if editing}
+	{#if editing && !data.used.includes(editing.id)}
+		{#key editing.id}<Hapus id={editing.id} name={editing.name} {submit} />{/key}
+	{:else if editing}
 		<form method="POST" action="?/archive" {@attach submit}>
 			<input type="hidden" name="id" value={editing.id} />
 			<button class="tombol-teks penuh">Arsipkan</button>

@@ -81,7 +81,7 @@ Perhitungan ada di `domain/`, tanpa akses database dan tanpa Svelte, supaya muda
 - ID berupa UUID dari klien. Kiriman ulang dengan ID dan isi yang sama dianggap berhasil, bukan error.
 - Perubahan skema selalu lewat migrasi baru. Jangan ubah migrasi yang sudah pernah di-deploy.
 - Setelah membuat migrasi, periksa bahwa `CHECK`, `UNIQUE`, dan partial index dari PRD ikut tertulis di SQL-nya.
-- Arsipkan akun, kategori, dan dana. Jangan hapus.
+- Akun, kategori, dan dana yang sudah dipakai catatan lain hanya boleh diarsipkan. Yang belum pernah dipakai boleh dihapus, lewat `removeUnused()`.
 
 **Keamanan**
 - Semua rute butuh login kecuali `/login`, `/healthz`, dan aset statis. `/api/inbox` memakai `INBOX_TOKEN`, dan hanya boleh menambah daftar tunggu. Periksa di `hooks.server.ts`.

@@ -1,10 +1,11 @@
 import { fail } from '@sveltejs/kit';
-import { and, eq, isNotNull, isNull, or, sql } from 'drizzle-orm';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { today } from '#lib/domain/date.js';
 import { getDb } from '#lib/server/db/index.js';
 import { accounts, recurring, transactions } from '#lib/server/db/schema.js';
 import { money } from '#lib/server/goals.js';
+import { removeUnused, usedIds } from '#lib/server/remove.js';
 import { listAccounts, listGoals } from '#lib/server/transactions.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -12,7 +13,7 @@ export const load: PageServerLoad = () => {
 	const db = getDb();
 	return {
 		accounts: listAccounts(db),
-		archived: db.select({ id: accounts.id, name: accounts.name, type: accounts.type }).from(accounts).where(isNotNull(accounts.archivedAt)).orderBy(sql`rowid`).all()
+		used: usedIds(db, 'account')
 	};
 };
 
@@ -30,7 +31,7 @@ export const actions: Actions = {
 			getDb().insert(accounts).values({ id: randomUUID(), name, type, openingBalance: opening ?? 0 }).run();
 		} catch (e) {
 			if (!isDuplicate(e)) throw e;
-			return fail(400, { message: 'Nama itu sudah dipakai, mungkin oleh akun di bagian Diarsipkan.' });
+			return fail(400, { message: 'Nama itu sudah dipakai, mungkin oleh akun di Pengaturan > Arsip.' });
 		}
 	},
 
@@ -55,8 +56,9 @@ export const actions: Actions = {
 				.run();
 	},
 
-	restore: async ({ request }) => {
-		getDb().update(accounts).set({ archivedAt: null }).where(eq(accounts.id, String((await request.formData()).get('id')))).run();
+	delete: async ({ request }) => {
+		const message = removeUnused(getDb(), 'account', String((await request.formData()).get('id')));
+		if (message) return fail(400, { message });
 	},
 
 	archive: async ({ request }) => {

@@ -6,8 +6,9 @@ import { clearAttempts, createSession, isValidSession, takeAttempt, verifyPasswo
 import { openDb, type Db } from '#lib/server/db/index.js';
 import { accounts, categories, goals, recurring, transactions } from '#lib/server/db/schema.js';
 import { dismissDetections, listWaiting, receiveNotification } from '#lib/server/detections.js';
-import { archiveGoal, createGoal, listArchivedGoals, restoreGoal } from '#lib/server/goals.js';
+import { archiveGoal, createGoal, restoreGoal } from '#lib/server/goals.js';
 import { listDue, processDue, skipDue } from '#lib/server/recurring.js';
+import { listArchived, removeUnused, restore } from '#lib/server/remove.js';
 import { assetTarget, balanceHistory, deleteTransaction, incomePlan, lastUsedAccountId, listAccounts, listCategories, listGoals, monthSummary, saveTransaction, searchTransactions, updateTransaction, weekSpending } from '#lib/server/transactions.js';
 
 let db: Db;
@@ -73,7 +74,7 @@ it('gaji diambil dari jadwal, lalu bulan lalu, lalu bulan ini', () => {
 
 it('dana yang diarsipkan bisa dikembalikan', () => {
 	archiveGoal(db, monitor);
-	expect(listArchivedGoals(db).map((g) => g.id)).toEqual([monitor]);
+	expect(listArchived(db)).toMatchObject([{ kind: 'goal', id: monitor, target: 3_000_000, used: false }]);
 	db.update(accounts).set({ archivedAt: '2027-01-01' }).where(eq(accounts.id, rdpu)).run();
 	expect(restoreGoal(db, monitor)).toContain('RDPU');
 	db.update(accounts).set({ archivedAt: null }).where(eq(accounts.id, rdpu)).run();
@@ -83,6 +84,22 @@ it('dana yang diarsipkan bisa dikembalikan', () => {
 	archiveGoal(db, aset);
 	db.insert(goals).values({ id: randomUUID(), name: 'Aset baru', kind: 'assets', targetAmount: 1 }).run();
 	expect(restoreGoal(db, aset)).toContain('target aset lain');
+	db.update(categories).set({ archivedAt: '2027-01-01' }).where(eq(categories.id, makan)).run();
+	expect(restore(db, 'category', makan)).toBeNull();
+	expect(listCategories(db, '2027-01-15').map((c) => c.id)).toContain(makan);
+});
+
+it('hanya yang belum pernah dipakai yang bisa dihapus', () => {
+	saveTransaction(db, input({ goalId: monitor }));
+	expect(removeUnused(db, 'category', makan)).toContain('diarsipkan');
+	expect(removeUnused(db, 'account', bank)).toContain('diarsipkan');
+	expect(removeUnused(db, 'goal', monitor)).toContain('diarsipkan');
+	// RDPU belum punya transaksi, tapi menyimpan dana Monitor.
+	expect(removeUnused(db, 'account', rdpu)).toContain('diarsipkan');
+	expect(removeUnused(db, 'category', transport)).toBeNull();
+	expect(removeUnused(db, 'goal', aset)).toBeNull();
+	expect(db.select().from(categories).all().map((c) => c.id)).toEqual([makan, gaji]);
+	expect(db.select().from(transactions).all()).toHaveLength(1);
 });
 
 describe('menyimpan transaksi', () => {

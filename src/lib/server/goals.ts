@@ -1,4 +1,4 @@
-import { and, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { randomUUID } from 'node:crypto';
 import { MAX_AMOUNT, parseRupiah } from '#lib/domain/money.js';
 import type { Db } from './db/index.js';
@@ -68,10 +68,6 @@ export function updateGoal(db: Db, id: string, form: FormData): string | null {
 	if (!name || !target) return 'Isi nama dan target.';
 	db.update(goals).set({ name, targetAmount: target, monthlyAmount: monthly || null }).where(eq(goals.id, id)).run();
 	return null;
-}
-
-export function listArchivedGoals(db: Db) {
-	return db.select({ id: goals.id, name: goals.name, kind: goals.kind }).from(goals).where(isNotNull(goals.archivedAt)).orderBy(sql`rowid`).all();
 }
 
 /** Mengembalikan dana. Mengembalikan pesan jika belum bisa. */

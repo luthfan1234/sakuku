@@ -6,6 +6,7 @@ import { SESSION_COOKIE } from '#lib/server/auth.js';
 import { getDb } from '#lib/server/db/index.js';
 import { activeDevices } from '#lib/server/detections.js';
 import { listRecurring } from '#lib/server/recurring.js';
+import { listArchived } from '#lib/server/remove.js';
 import { listAccounts, listCategories } from '#lib/server/transactions.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -18,7 +19,8 @@ export const load: PageServerLoad = () => {
 		receipt: !!AI_API_KEY,
 		accounts: listAccounts(db).length,
 		categories: listCategories(db, today()).length,
-		recurring: listRecurring(db).filter((r) => !r.pausedAt && !r.ended).length
+		recurring: listRecurring(db).filter((r) => !r.pausedAt && !r.ended).length,
+		archived: listArchived(db).length
 	};
 };
 

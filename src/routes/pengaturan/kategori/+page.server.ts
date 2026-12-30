@@ -6,14 +6,15 @@ import { categoryIcons } from '#lib/icons.js';
 import { getDb } from '#lib/server/db/index.js';
 import { categories, recurring } from '#lib/server/db/schema.js';
 import { money } from '#lib/server/goals.js';
+import { removeUnused, usedIds } from '#lib/server/remove.js';
 import { incomePlan, listCategories } from '#lib/server/transactions.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = () => {
 	const date = today();
 	const db = getDb();
-	const archived = db.select({ id: categories.id, name: categories.name, icon: categories.icon, kind: categories.kind }).from(categories).where(isNotNull(categories.archivedAt)).orderBy(sql`rowid`).all();
-	return { date, archived, categories: listCategories(db, date), plan: incomePlan(db, date) };
+	const archived = db.select({ id: categories.id }).from(categories).where(isNotNull(categories.archivedAt)).all().length;
+	return { date, archived, used: usedIds(db, 'category'), categories: listCategories(db, date), plan: incomePlan(db, date) };
 };
 
 const STARTER = [
@@ -34,7 +35,7 @@ function read(form: FormData) {
 	return { name, icon, budget: money(form, 'budget'), budgetPeriod, perDay: form.get('perDay') === 'on' };
 }
 const isDuplicate = (e: unknown) => e instanceof Error && /UNIQUE/.test(`${e.message} ${e.cause}`);
-const DUPLICATE = 'Nama itu sudah dipakai, mungkin oleh kategori di bagian Diarsipkan.';
+const DUPLICATE = 'Nama itu sudah dipakai, mungkin oleh kategori di Pengaturan > Arsip.';
 
 export const actions: Actions = {
 	starter: () => {
@@ -80,14 +81,14 @@ export const actions: Actions = {
 		}
 	},
 
-	/** Mengembalikan satu kategori, atau semuanya jika tanpa id. */
-	restore: async ({ request }) => {
-		const id = (await request.formData()).get('id');
-		getDb()
-			.update(categories)
-			.set({ archivedAt: null })
-			.where(and(isNotNull(categories.archivedAt), id === null ? undefined : eq(categories.id, String(id))))
-			.run();
+	delete: async ({ request }) => {
+		const message = removeUnused(getDb(), 'category', String((await request.formData()).get('id')));
+		if (message) return fail(400, { message });
+	},
+
+	/** Untuk saat semua kategori terarsip. Satu per satu ada di Pengaturan > Arsip. */
+	restore: () => {
+		getDb().update(categories).set({ archivedAt: null }).where(isNotNull(categories.archivedAt)).run();
 	},
 
 	archive: async ({ request }) => {

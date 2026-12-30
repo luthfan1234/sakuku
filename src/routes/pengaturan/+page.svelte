@@ -49,6 +49,7 @@
 	<Baris garis={false} name="Akun" value={String(data.accounts)} href="/pengaturan/akun" />
 	<Baris name="Kategori dan anggaran" value={String(data.categories)} href="/pengaturan/kategori" />
 	<Baris name="Transaksi berulang" value={String(data.recurring)} href="/pengaturan/berulang" />
+	{#if data.archived}<Baris name="Arsip" value={String(data.archived)} href="/pengaturan/arsip" />{/if}
 	<a class="unduh" href="/ekspor.csv" download><span class="tebal">Ekspor CSV</span><span class="redup">Unduh</span></a>
 </Layar>
 

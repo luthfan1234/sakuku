@@ -4,8 +4,8 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import Arsip from '#lib/components/Arsip.svelte';
 	import Baris from '#lib/components/Baris.svelte';
+	import Hapus from '#lib/components/Hapus.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Ikon from '#lib/components/Ikon.svelte';
 	import Layar from '#lib/components/Layar.svelte';
@@ -73,7 +73,7 @@
 </script>
 
 {#snippet kaki()}
-	{#if data.categories.length === 0 && data.archived.length}
+	{#if data.categories.length === 0 && data.archived}
 		<form method="POST" action="?/restore" {@attach enhance()}><button class="tombol">Kembalikan semua kategori</button></form>
 		<button class="tombol-teks" onclick={() => open(null)}>Buat sendiri</button>
 	{:else if data.categories.length === 0}
@@ -115,9 +115,8 @@
 			{/if}
 		{/each}
 		{#if data.categories.length === 0}
-			<p>{data.archived.length ? 'Semua kategorimu sedang diarsipkan.' : 'Belum ada kategori. Mulai dari yang bawaan, lalu ubah sesukamu.'}</p>
+			<p>{data.archived ? 'Semua kategorimu sedang diarsipkan.' : 'Belum ada kategori. Mulai dari yang bawaan, lalu ubah sesukamu.'}</p>
 		{/if}
-		<Arsip items={data.archived.map((c) => ({ id: c.id, name: c.name, icon: c.icon, sub: c.kind === 'income' ? 'Pemasukan' : 'Pengeluaran' }))} />
 	</div>
 </Layar>
 
@@ -156,7 +155,9 @@
 			<button class="tombol">{editing ? 'Simpan' : 'Tambah'}</button>
 		</form>
 	{/key}
-	{#if editing}
+	{#if editing && !data.used.includes(editing.id)}
+		{#key editing.id}<Hapus id={editing.id} name={editing.name} {submit} />{/key}
+	{:else if editing}
 		<form method="POST" action="?/archive" {@attach submit}>
 			<input type="hidden" name="id" value={editing.id} />
 			<button class="tombol-teks penuh">Arsipkan</button>

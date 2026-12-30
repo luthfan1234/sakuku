@@ -149,7 +149,7 @@ Kriteria terima:
 ### F6. Pendukung
 
 - Riwayat transaksi: cari, saring, ubah, dan hapus.
-- Kelola akun dan kategori. Data yang sudah dipakai diarsipkan, tidak dihapus. Yang diarsipkan tampil di bagian **Diarsipkan** di halamannya dan bisa dikembalikan, lengkap dengan batas dan catatannya.
+- Kelola akun dan kategori. Akun, kategori, dan dana yang belum pernah dipakai bisa dihapus permanen dengan dua ketukan. Yang sudah dipakai diarsipkan, tidak dihapus. Yang diarsipkan hanya tampil di `/pengaturan/arsip` dan bisa dikembalikan, lengkap dengan batas dan catatannya.
 - Penyesuaian saldo, misalnya untuk bunga reksa dana pasar uang.
 - Ekspor semua transaksi ke CSV.
 - Pilihan tampilan: ikuti perangkat, terang, atau gelap. Disimpan di perangkat itu saja.
@@ -228,7 +228,7 @@ Kriteria terima:
 | `/dana`, `/dana/baru`, `/dana/[id]` | Target aset, dana darurat, dan dana keinginan |
 | `/ringkasan` | Gambaran total uang dan ringkasan bulanan |
 | `/transaksi`, `/transaksi/[id]` | Riwayat, ubah, dan hapus |
-| `/pengaturan` | Akun, kategori, transaksi berulang, catat otomatis, ekspor |
+| `/pengaturan` | Akun, kategori, transaksi berulang, arsip, catat otomatis, ekspor |
 | `/login` | Masuk |
 
 Catat, Anggaran, Dana, dan Ringkasan ada di navigasi bawah. Daftar tunggu dan struk dibuka dari Catat, riwayat dan pengaturan dari Ringkasan.

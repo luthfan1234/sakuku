@@ -2,6 +2,7 @@
 	import { rupiah } from '#lib/client/privacy.svelte.js';
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
+	import Hapus from '#lib/components/Hapus.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Layar from '#lib/components/Layar.svelte';
 	import Mata from '#lib/components/Mata.svelte';
@@ -22,7 +23,11 @@
 {#snippet kaki()}
 	{#if form?.message}<p class="salah sub tebal" role="alert">{form.message}</p>{/if}
 	<button class="tombol" form="dana">Simpan</button>
-	<button class="tombol-teks" onclick={() => sheet?.open()}>Arsipkan</button>
+	{#if data.used}
+		<button class="tombol-teks" onclick={() => sheet?.open()}>Arsipkan</button>
+	{:else}
+		<Hapus id={g.id} name={g.name} />
+	{/if}
 {/snippet}
 
 <Layar title={g.name} back="/dana" footer={kaki}>
@@ -46,6 +51,7 @@
 		{g.kind === 'assets'
 			? 'Targetnya hilang dari halaman Dana. Saldo dan transaksimu tidak berubah.'
 			: `Dananya hilang dari daftar dan ${rupiah(g.balance)} di dalamnya kembali dihitung sebagai tabungan biasa. Transaksinya tetap ada.`}
+		Bisa dikembalikan lewat Pengaturan, di Arsip.
 	</p>
 	<form method="POST" action="?/archive" {@attach enhance()}><button class="tombol">Arsipkan</button></form>
 	<button class="tombol-teks" onclick={() => sheet?.close()}>Batal</button>

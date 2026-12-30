@@ -58,25 +58,21 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	await sheet.getByRole('button', { name: 'Simpan' }).tap();
 	await expect(page.getByRole('button', { name: /Dompet Contoh/ })).toContainText('Rp250.000');
 
-	// Akun kosong bisa diarsipkan lalu dikembalikan.
+	// Akun yang belum dipakai bisa dihapus, dengan dua ketukan.
 	await page.getByRole('button', { name: 'Tambah akun' }).tap();
-	await sheet.getByLabel('Nama').fill('Tunai Contoh');
+	await sheet.getByLabel('Nama').fill('Salah Buat');
 	await sheet.getByRole('button', { name: 'Tambah' }).tap();
 	await expect(sheet).toHaveCount(0);
-	const tunai = page.locator('.akun', { hasText: 'Tunai Contoh' });
-	const arsipkanTunai = async () => {
-		if (!(await tunai.getAttribute('class'))!.includes('depan')) await tunai.tap();
-		await page.waitForTimeout(400);
-		await tunai.tap();
-		await sheet.getByRole('button', { name: 'Arsipkan' }).tap();
-		await expect(sheet).toHaveCount(0);
-		await expect(tunai).toHaveCount(0);
-	};
-	await arsipkanTunai();
-	await shot(page, '03b-akun-arsip');
-	await page.getByRole('button', { name: 'Kembalikan Tunai Contoh' }).tap();
-	await expect(tunai).toHaveCount(1);
-	await arsipkanTunai();
+	const salah = page.locator('.akun', { hasText: 'Salah Buat' });
+	await salah.tap();
+	await page.waitForTimeout(400);
+	await salah.tap();
+	await sheet.getByRole('button', { name: 'Hapus' }).tap();
+	await expect(salah).toHaveCount(1);
+	await shot(page, '03b-akun-hapus');
+	await sheet.getByRole('button', { name: 'Ketuk lagi untuk menghapus' }).tap();
+	await expect(salah).toHaveCount(0);
+	await expect(sheet).toHaveCount(0);
 	await page.getByRole('button', { name: /Dompet Contoh/ }).tap();
 
 	// Kategori dan anggaran.
@@ -87,26 +83,6 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	await shot(page, '04-kategori-ubah');
 	await sheet.getByRole('button', { name: 'Simpan' }).tap();
 	await expect(page.getByRole('button', { name: /^Makan (Tanpa|Rp)/ })).toContainText('Rp200.000/bulan');
-	// Kategori yang diarsipkan bisa dikembalikan, lengkap dengan batasnya.
-	for (let n = 8; n > 0; n--) {
-		await page.locator('main button.baris').first().tap();
-		await sheet.getByRole('button', { name: 'Arsipkan' }).tap();
-		await expect(sheet).toHaveCount(0);
-		await expect(page.locator('main button.baris')).toHaveCount(n - 1);
-		if (n === 8) {
-			await page.getByRole('button', { name: 'Kembalikan Makan' }).tap();
-			await expect(page.getByRole('button', { name: /^Makan Rp/ })).toContainText('Rp200.000/bulan');
-			await page.getByRole('button', { name: /^Makan Rp/ }).tap();
-			await sheet.getByRole('button', { name: 'Arsipkan' }).tap();
-			await expect(page.locator('main button.baris')).toHaveCount(7);
-			await expect(sheet).toHaveCount(0);
-		}
-	}
-	await shot(page, '04f-kategori-arsip');
-	await page.getByRole('button', { name: 'Kembalikan semua kategori' }).tap();
-	await expect(page.locator('main button.baris')).toHaveCount(8);
-	await expect(page.getByText('Diarsipkan')).toHaveCount(0);
-	await expect(page.getByRole('button', { name: /^Makan Rp/ })).toContainText('Rp200.000/bulan');
 	// Batas mingguan.
 	await page.getByRole('button', { name: /^Transport (Tanpa|Rp)/ }).tap();
 	await sheet.getByLabel('Batas').fill('210000');
@@ -470,8 +446,28 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	await page.locator('footer').getByRole('button', { name: 'Arsipkan' }).tap();
 	await sheet.getByRole('button', { name: 'Arsipkan' }).tap();
 	await expect(page).toHaveURL('/dana');
+	await expect(page.getByText('Monitor')).toHaveCount(0);
+	// Kategori yang sudah dipakai diarsipkan, lalu kembali lengkap dengan batasnya.
+	await page.goto('/pengaturan/kategori');
+	await page.getByRole('button', { name: /^Makan Rp/ }).tap();
+	await expect(sheet.getByRole('button', { name: 'Hapus' })).toHaveCount(0);
+	await sheet.getByRole('button', { name: 'Arsipkan' }).tap();
+	await expect(sheet).toHaveCount(0);
+	await expect(page.getByRole('button', { name: /^Makan/ })).toHaveCount(0);
+	await page.goto('/pengaturan');
+	await page.getByRole('link', { name: /^Arsip 2/ }).tap();
+	await expect(page.getByRole('button', { name: 'Hapus Monitor' })).toHaveCount(0);
+	for (const scheme of ['light', 'dark'] as const) {
+		await page.emulateMedia({ colorScheme: scheme });
+		await shot(page, `arsip-${scheme}`);
+	}
+	await page.getByRole('button', { name: 'Kembalikan Makan' }).tap();
 	await page.getByRole('button', { name: 'Kembalikan Monitor' }).tap();
+	await expect(page.getByText('Arsipnya kosong.')).toBeVisible();
+	await page.goto('/dana');
 	await expect(page.getByRole('link', { name: 'Ubah Monitor' })).toBeVisible();
+	await page.goto('/pengaturan/kategori');
+	await expect(page.getByRole('button', { name: /^Makan Rp/ })).toContainText('Rp200.000/bulan');
 
 	// Layar pendek (Safari dengan bilah alamat) tetap muat tanpa menggulir halaman.
 	await page.setViewportSize({ width: 375, height: 620 });
