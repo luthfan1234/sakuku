@@ -1,0 +1,421 @@
+@import '@fontsource/schibsted-grotesk/latin-400.css';
+@import '@fontsource/schibsted-grotesk/latin-500.css';
+@import '@fontsource/schibsted-grotesk/latin-600.css';
+@import '@fontsource/geist/latin-400.css';
+@import '@fontsource/geist/latin-500.css';
+@import '@fontsource/geist/latin-600.css';
+
+/* Nilai di sini mengikuti DESIGN.md. Ubah di sana dulu. */
+:root {
+	color-scheme: light dark;
+	--bg: light-dark(#FFFFFF, #17191E);
+	--card: light-dark(#FFFFFF, #23262D);
+	--ink: light-dark(#0C2350, #F1F3F6);
+	--ink2: light-dark(#2F4470, #CDD3DC);
+	--line: light-dark(rgba(12,35,80,.10), rgba(255,255,255,.11));
+	--blue: light-dark(#1D66EE, #86AEFF);
+	--tile: light-dark(#E4EEFF, #2B3547);
+	--field: light-dark(#EDF3FD, #23262D);
+	--track: light-dark(#DCE4F0, #3D434E);
+	--empty: light-dark(rgba(255,255,255,.72), #3D434E);
+	--btn: light-dark(#1D66EE, #1D66EE);
+	--btn-ink: light-dark(#FFFFFF, #FFFFFF);
+	--chip-on: light-dark(#FFFFFF, #FFFFFF);
+	--chip-on-ink: light-dark(#0C2350, #0C2350);
+	--chip: light-dark(rgba(8,40,120,.58), rgba(255,255,255,.14));
+	--pill: light-dark(rgba(8,40,120,.32), rgba(6,20,60,.40));
+	--ok: light-dark(#0B7A4B, #63D69D);
+	--warn: light-dark(#9A5200, #F3B568);
+	--bad: light-dark(#A81E30, #FF8D96);
+	--tab: light-dark(#50648C, #A3ABB8);
+	--hero: radial-gradient(230px 210px at 100% -10px, light-dark(rgba(235,235,255,0.34), rgba(235,235,255,0.14)), light-dark(rgba(235,235,255,0), rgba(235,235,255,0))), radial-gradient(200px 190px at 0px 410px, light-dark(rgba(222,206,255,0.42), rgba(190,170,255,0.1)), light-dark(rgba(222,206,255,0), rgba(190,170,255,0))), linear-gradient(light-dark(#1B65F5, #0D3FA6) 0px, light-dark(#1D69F8, #0F4AB2) 210px, light-dark(#3F97FC, #15589F) 262px, light-dark(#7CC1FF, #174E86) 310px, light-dark(#B2DAFF, #183F66) 370px, light-dark(#DAEEFF, #19304A) 450px, light-dark(#FFFFFF, #17191E) 570px);
+	/* Layar list dan form: birunya lebih pendek, supaya teks gelap tidak jatuh di atas biru tua. */
+	--hero-pendek: radial-gradient(230px 210px at 100% -10px, light-dark(rgba(235,235,255,0.34), rgba(235,235,255,0.14)), light-dark(rgba(235,235,255,0), rgba(235,235,255,0))), radial-gradient(200px 190px at 0px 410px, light-dark(rgba(222,206,255,0.42), rgba(190,170,255,0.1)), light-dark(rgba(222,206,255,0), rgba(190,170,255,0))), linear-gradient(light-dark(#1B65F5, #0D3FA6) 0px, light-dark(#1D69F8, #0F4AB2) 180px, light-dark(#4A9DFC, #15589F) 240px, light-dark(#8CC8FF, #174E86) 290px, light-dark(#BCDFFF, #183F66) 350px, light-dark(#DFF0FF, #19304A) 430px, light-dark(#FFFFFF, #17191E) 540px);
+	--kartu-shadow: 0 10px 28px light-dark(rgba(14, 60, 170, 0.12), transparent);
+	--judul: 'Schibsted Grotesk', system-ui, sans-serif;
+	--teks: 'Geist', system-ui, sans-serif;
+	--kaca: light-dark(rgba(255,255,255,.58), rgba(38,46,62,.55));
+	--kaca-tebal: light-dark(rgba(255,255,255,.80), rgba(35,38,45,.80));
+	--kaca-tombol: light-dark(rgba(29,102,238,.07), rgba(255,255,255,.07));
+	--kaca-aktif: light-dark(rgba(29,102,238,.13), rgba(255,255,255,.13));
+	--tepi: light-dark(rgba(255,255,255,.75), rgba(255,255,255,.16));
+	--tepi-hero: light-dark(rgba(255,255,255,.34), rgba(255,255,255,.18));
+	--kilau: inset 0 1px 0 light-dark(rgba(255,255,255,.65), rgba(255,255,255,.14));
+	--buram: blur(22px) saturate(180%);
+	--tab-tinggi: 60px;
+	--tab-bawah: max(10px, calc(env(safe-area-inset-bottom) - 10px));
+	--tab-ruang: calc(var(--tab-tinggi) + var(--tab-bawah));
+}
+/* Pilihan tema di Pengaturan. Tanpa pilihan, tampilan mengikuti perangkat. */
+:root[data-tema='light'] {
+	color-scheme: light;
+}
+:root[data-tema='dark'] {
+	color-scheme: dark;
+}
+
+/* Pengguna yang mematikan transparansi di HP mendapat permukaan padat. */
+@media (prefers-reduced-transparency: reduce) {
+	:root {
+		--kaca: var(--card);
+		--kaca-tebal: var(--card);
+		--buram: none;
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+html {
+	background: var(--bg);
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	overflow-x: clip;
+	background: var(--bg);
+	color: var(--ink);
+	-webkit-tap-highlight-color: transparent;
+}
+h1,
+h2,
+p,
+ul {
+	margin: 0;
+	padding: 0;
+}
+ul {
+	list-style: none;
+}
+
+/* Token teks. jumbo hanya untuk nominal di layar Catat. Tidak ada ukuran lain. */
+.display {
+	font: 500 40px/44px var(--judul);
+	letter-spacing: -0.04em;
+}
+.jumbo {
+	font: 500 56px/60px var(--judul);
+	letter-spacing: -0.045em;
+}
+.headline {
+	font: 600 26px/30px var(--judul);
+	letter-spacing: -0.02em;
+}
+.title {
+	font: 600 18px/24px var(--judul);
+	letter-spacing: -0.01em;
+}
+body,
+.body,
+button,
+input,
+select {
+	font: 400 16px/22px var(--teks);
+	letter-spacing: 0;
+}
+.sub {
+	font: 400 14px/20px var(--teks);
+	letter-spacing: 0;
+}
+.caption {
+	font: 500 12px/16px var(--teks);
+	letter-spacing: 0;
+}
+.tebal {
+	font-weight: 600;
+}
+.angka {
+	font-variant-numeric: tabular-nums;
+}
+.redup {
+	color: var(--ink2);
+}
+.salah {
+	color: var(--bad);
+}
+
+button,
+input,
+select {
+	color: inherit;
+	touch-action: manipulation;
+}
+button {
+	border: 0;
+	padding: 0;
+	background: none;
+	cursor: pointer;
+}
+button:disabled {
+	cursor: default;
+	opacity: 0.45;
+}
+a {
+	color: inherit;
+}
+::placeholder {
+	color: var(--ink2);
+	opacity: 1;
+}
+/* Garis fokus biru dan membulat. Di atas hero, wadahnya mengisi --fokus dengan putih. */
+:where(a, button) {
+	border-radius: 12px;
+}
+:focus-visible {
+	outline: 2px solid var(--fokus, var(--blue));
+	outline-offset: 2px;
+}
+
+.tombol {
+	width: 100%;
+	min-height: 56px;
+	padding: 0 20px;
+	border-radius: 28px;
+	background: var(--btn);
+	color: var(--btn-ink);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+	font-weight: 600;
+	text-decoration: none;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+}
+@media (hover: hover) {
+	.tombol:not(:disabled):hover {
+		filter: brightness(1.08);
+	}
+	.tombol-teks:not(:disabled):hover {
+		color: var(--ink);
+	}
+	.pil:not(:disabled):hover {
+		background: var(--kaca-aktif);
+	}
+}
+.tombol:not(:disabled):active {
+	scale: 0.98;
+}
+.tombol-teks {
+	min-height: 44px;
+	padding: 0 12px;
+	color: var(--ink2);
+	font-weight: 600;
+}
+.tombol-teks.salah {
+	color: var(--bad);
+}
+.pil {
+	min-height: 44px;
+	padding: 0 16px;
+	border-radius: 22px;
+	background: var(--tile);
+	font-weight: 600;
+	display: inline-flex;
+	align-items: center;
+	text-decoration: none;
+}
+.kartu {
+	background: var(--kaca);
+	border: 1px solid var(--tepi);
+	border-radius: 26px;
+	box-shadow: var(--kilau), 0 10px 28px rgba(14, 60, 170, 0.12);
+	padding: 16px;
+}
+/* Warna status tidak terbaca di atas kaca, jadi peringatan memakai dasar padat. */
+.kartu[role='alert'],
+.kartu.peringatan {
+	background: var(--card);
+}
+
+/* Isian: label kecil di atas, nilai di bawahnya, dalam satu kolom kaca. */
+.isian {
+	position: relative;
+	min-height: 60px;
+	padding: 7px 16px;
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	background: var(--kaca);
+	color: var(--ink2);
+	font: 400 14px/20px var(--teks);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	cursor: text;
+}
+dialog .isian {
+	background: var(--kaca-tombol);
+}
+.isian:focus-within {
+	border-color: var(--blue);
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--blue) 28%, transparent);
+}
+/* Isiannya menutupi label juga, supaya seluruh kolom bisa diketuk. */
+.isian input,
+.isian select {
+	width: 100%;
+	min-width: 0;
+	height: 50px;
+	margin: -20px 0 -4px;
+	padding: 20px 0 4px;
+	border: 0;
+	outline: 0;
+	background: none;
+	color: var(--ink);
+	appearance: none;
+	font-weight: 600;
+	text-align: left;
+}
+.isian ::placeholder {
+	font-weight: 400;
+}
+.isian select {
+	padding-right: 24px;
+	cursor: pointer;
+}
+.isian:has(select)::after,
+.isian.pemilih::after {
+	content: '';
+	position: absolute;
+	right: 20px;
+	top: 50%;
+	width: 8px;
+	height: 8px;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	translate: 0 -70%;
+	rotate: 45deg;
+	pointer-events: none;
+}
+.isian option {
+	background: var(--card);
+	color: var(--ink);
+}
+/* Dropdown kaca. Browser yang belum mendukung, termasuk iPhone, memakai pilihan bawaannya. */
+@supports (appearance: base-select) {
+	select,
+	.isian select,
+	::picker(select) {
+		appearance: base-select;
+	}
+	select::picker-icon {
+		display: none;
+	}
+	::picker(select) {
+		position-area: block-end;
+		position-try-fallbacks: flip-block;
+		min-width: 190px;
+		max-height: 320px;
+		margin: 8px 0;
+		padding: 6px;
+		border: 1px solid var(--tepi);
+		border-radius: 24px;
+		background: color-mix(in srgb, var(--tile) 45%, var(--card));
+		box-shadow: var(--kilau), 0 14px 40px rgba(14, 40, 110, 0.24);
+		scrollbar-width: none;
+	}
+	/* Teksnya 2px lebih tinggi daripada di isian biasa, jadi diturunkan. */
+	.isian select {
+		padding: 22px 24px 2px 0;
+	}
+	/* Selebar kolomnya: 16px isi ditambah 1px garis di tiap sisi. */
+	.isian select::picker(select) {
+		min-width: 0;
+		width: calc(anchor-size(self-inline) + 34px);
+	}
+	select option,
+	.isian option {
+		min-height: 44px;
+		padding: 0 14px;
+		border-radius: 18px;
+		background: none;
+		color: var(--ink);
+		font: 600 16px/22px var(--teks);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		cursor: pointer;
+	}
+	select option:hover,
+	select option:focus-visible {
+		outline: 0;
+		background: var(--kaca-tombol);
+	}
+	select option:checked {
+		background: var(--kaca-aktif);
+	}
+	select option::checkmark {
+		order: 1;
+		color: var(--blue);
+	}
+}
+.isian:has([type='checkbox']) {
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	color: var(--ink);
+	font: 600 16px/22px var(--teks);
+	cursor: pointer;
+}
+.isian input[type='checkbox'] {
+	flex: none;
+	width: 50px;
+	height: 30px;
+	margin: 0;
+	padding: 3px;
+	border-radius: 15px;
+	background: var(--tab);
+	cursor: pointer;
+	transition: background 0.2s;
+}
+.isian input[type='checkbox']::before {
+	content: '';
+	display: block;
+	width: 24px;
+	height: 24px;
+	border-radius: 12px;
+	background: var(--bg);
+	transition: translate 0.2s;
+}
+.isian input[type='checkbox']:checked {
+	background: var(--blue);
+}
+.isian input[type='checkbox']:checked::before {
+	translate: 20px 0;
+}
+.isian-grup {
+	display: grid;
+	gap: 8px;
+}
+.isian-dua {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+}
+
+/* Dua bagian layar: bertumpuk di HP, bersebelahan di desktop (Layar dengan `dua`). */
+.kolom {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+}
+@media (min-width: 900px) {
+	.kolom + .kolom {
+		padding: 12px 24px 20px;
+		border: 1px solid var(--tepi);
+		border-radius: 28px;
+		background: var(--kaca);
+		box-shadow: var(--kilau), 0 10px 28px rgba(14, 60, 170, 0.12);
+	}
+}
+
+.sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}

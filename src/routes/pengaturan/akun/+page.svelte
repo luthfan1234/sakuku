@@ -1,0 +1,89 @@
+<script lang="ts">
+	import { enhance } from '$app/forms';
+	import Baris from '#lib/components/Baris.svelte';
+	import HeroAngka from '#lib/components/HeroAngka.svelte';
+	import Layar from '#lib/components/Layar.svelte';
+	import Lembar from '#lib/components/Lembar.svelte';
+	import Nominal from '#lib/components/Nominal.svelte';
+	import { formatRupiah } from '#lib/domain/money.js';
+	import type { PageProps } from './$types';
+
+	let { data, form }: PageProps = $props();
+	const types = { bank: 'Bank', ewallet: 'E-wallet', cash: 'Tunai', investment: 'Investasi' };
+	const icons = { bank: 'bank', ewallet: 'wallet', cash: 'money', investment: 'chart' };
+
+	let sheet = $state<ReturnType<typeof Lembar>>();
+	let editing = $state<(typeof data.accounts)[number] | null>(null);
+	let amount = $state<number | null>(null);
+	let negative = $state(false);
+	let shown = $state(false);
+
+	function open(account: typeof editing) {
+		editing = account;
+		amount = account ? Math.abs(account.balance) : null;
+		negative = !!account && account.balance < 0;
+		shown = false;
+		sheet?.open();
+	}
+	const submit = enhance(() => async ({ result, update }) => {
+		shown = true;
+		await update({ reset: result.type === 'success' });
+		if (result.type === 'success') sheet?.close();
+	});
+</script>
+
+{#snippet kaki()}<button class="tombol" onclick={() => open(null)}>Tambah akun</button>{/snippet}
+
+<Layar title="Akun" back="/pengaturan" footer={kaki}>
+	<HeroAngka label="Total saldo" value={formatRupiah(data.accounts.reduce((s, a) => s + a.balance, 0))} />
+	<div class="daftar">
+		{#each data.accounts as a, i (a.id)}
+			<Baris garis={i > 0} name={a.name} sub={types[a.type]} icon={icons[a.type]} value={formatRupiah(a.balance)} onclick={() => open(a)} />
+		{:else}
+			<p>Belum ada akun. Tambahkan rekening, e-wallet, atau uang tunaimu, lengkap dengan saldonya sekarang.</p>
+		{/each}
+	</div>
+</Layar>
+
+<Lembar bind:this={sheet} label={editing ? 'Ubah akun' : 'Tambah akun'}>
+	<h2 class="title">{editing ? editing.name : 'Tambah akun'}</h2>
+	{#key editing?.id}
+		<form method="POST" action={editing ? '?/save' : '?/add'} {@attach submit}>
+			{#if editing}<input type="hidden" name="id" value={editing.id} />{/if}
+			<label class="isian">Nama<input name="name" value={editing?.name ?? ''} maxlength="40" required placeholder="Misalnya BCA" /></label>
+			{#if editing}
+				<label class="isian">Saldo sekarang<Nominal name="balance" bind:value={amount} /></label>
+				{#if negative}<label class="isian">Saldo minus<input type="checkbox" name="negative" bind:checked={negative} /></label>{/if}
+				<p class="sub redup">Mengubah saldo mencatat selisihnya sebagai penyesuaian, bukan pemasukan atau pengeluaran.</p>
+			{:else}
+				<label class="isian">
+					Jenis
+					<select name="type">{#each Object.entries(types) as [value, label] (value)}<option {value}>{label}</option>{/each}</select>
+				</label>
+				<label class="isian">Saldo sekarang<Nominal name="opening" bind:value={amount} /></label>
+				<p class="sub redup">Pakai nama yang sama dengan aplikasinya, supaya notifikasinya langsung dikenali.</p>
+			{/if}
+			{#if shown && form?.message}<p class="salah sub tebal" role="alert">{form.message}</p>{/if}
+			<button class="tombol">{editing ? 'Simpan' : 'Tambah'}</button>
+		</form>
+	{/key}
+	{#if editing}
+		<form method="POST" action="?/archive" {@attach submit}>
+			<input type="hidden" name="id" value={editing.id} />
+			<button class="tombol-teks penuh">Arsipkan</button>
+		</form>
+	{/if}
+</Lembar>
+
+<style>
+	.daftar {
+		margin-top: 124px;
+	}
+	form {
+		display: grid;
+		gap: 10px;
+	}
+	.penuh {
+		width: 100%;
+	}
+</style>
