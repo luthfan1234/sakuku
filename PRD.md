@@ -67,8 +67,10 @@ Kriteria terima:
 ### F2. Anggaran per kategori
 
 - Setiap kategori pengeluaran boleh punya batas per minggu atau per bulan. Minggu mulai hari Senin, dan sisanya tidak dibawa ke minggu berikutnya.
-- Halaman menampilkan terpakai, sisa, dan sisa jatah hari ini. Jatah sehari = sisa anggaran di awal hari dibagi jumlah hari sampai akhir minggu atau bulan, termasuk hari ini, lalu dikurangi yang sudah terpakai hari ini. Hanya kategori yang punya batas yang dihitung, dan namanya disebut.
-- Status: normal, hampir habis (terpakai ≥ 80%), dan lewat batas (> 100%). Status ditulis dengan teks, tidak hanya warna.
+- Tiap kategori menampilkan sisa, batas, dan sisa jatah hari ini jika dihitung per hari. Jatah sehari = sisa anggaran di awal hari dibagi jumlah hari sampai akhir minggu atau bulan, termasuk hari ini, lalu dikurangi yang sudah terpakai hari ini. Yang dihitung hanya kategori yang punya batas dan pilihan **Hitung jatah per hari**-nya nyala, dan namanya disebut.
+- Kategori yang dibuat di tengah minggu atau bulan paling banyak mendapat batas dibagi semua hari di jangka itu, supaya anggaran sebulan tidak menumpuk di hari-hari terakhir.
+- **Hitung jatah per hari** cocok untuk belanja harian seperti makan dan transport. Kategori lain, misalnya pulsa, cukup menampilkan sisanya. Jika tidak ada yang nyala, angka utamanya sisa semua anggaran.
+- Status: normal, hampir habis (terpakai ≥ 80%), dan lewat batas (> 100%). Status hampir habis dan lewat batas ditulis dengan teks, tidak hanya warna. Status normal tidak ditulis supaya layarnya ringkas.
 - Pengeluaran dari dana keinginan **tidak** mengurangi anggaran, karena uangnya sudah disisihkan sebelumnya.
 - Perubahan batas berlaku untuk semua minggu dan bulan. Riwayat batas anggaran tidak disimpan di MVP.
 
@@ -78,6 +80,8 @@ Kriteria terima:
 - [x] Pengeluaran bertanda dana keinginan tidak mengubah sisa anggaran.
 - [x] Batas Rp210.000 per minggu memberi jatah Rp30.000 di hari Senin. Setelah terpakai Rp20.000, sisa jatah hari itu Rp10.000, dan hari Selasa Rp31.666.
 - [x] Batas mingguan mulai dari penuh lagi setiap Senin.
+- [x] Batas Rp900.000 per bulan yang dibuat 30 Desember memberi jatah Rp29.032, bukan Rp450.000.
+- [x] Kategori yang tidak dihitung per hari tidak menambah jatah hari ini.
 
 ### F3. Dana keinginan
 
@@ -191,6 +195,8 @@ Kriteria terima:
 
 Tampil di bagian atas `/ringkasan`: total saldo, kemajuan target aset, dana keinginan, dan grafik kekayaan bersih per bulan. Halaman yang pertama terbuka tetap `/`.
 
+Ikon mata menyembunyikan angka di semua layar, termasuk saldo, dana, anggaran, dan riwayat. Pilihannya diingat di perangkat itu. Isian dan konfirmasi tetap menampilkan angkanya.
+
 ### F10. Catat dengan suara
 
 - Tombol mikrofon di Catat. Di Android dan Chrome, aplikasi langsung mendengarkan. Di iPhone, pengguna memakai mikrofon di keyboard. Mengetik selalu bisa.
@@ -261,6 +267,7 @@ CREATE TABLE categories (
   icon           TEXT,
   monthly_budget INTEGER CHECK (monthly_budget IS NULL OR (monthly_budget > 0 AND kind = 'expense')),
   budget_period  TEXT NOT NULL DEFAULT 'month' CHECK (budget_period IN ('month','week')), -- jangka untuk monthly_budget
+  per_day         INTEGER NOT NULL DEFAULT 0 CHECK (per_day IN (0,1)), -- batas dibagi jadi jatah per hari
   archived_at    TEXT,
   created_at     TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE (name, kind)

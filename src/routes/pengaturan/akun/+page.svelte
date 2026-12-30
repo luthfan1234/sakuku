@@ -1,11 +1,12 @@
 <script lang="ts">
+	import { rupiah } from '#lib/client/privacy.svelte.js';
 	import { enhance } from '$app/forms';
 	import Baris from '#lib/components/Baris.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Layar from '#lib/components/Layar.svelte';
+	import Mata from '#lib/components/Mata.svelte';
 	import Lembar from '#lib/components/Lembar.svelte';
 	import Nominal from '#lib/components/Nominal.svelte';
-	import { formatRupiah } from '#lib/domain/money.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -35,10 +36,11 @@
 {#snippet kaki()}<button class="tombol" onclick={() => open(null)}>Tambah akun</button>{/snippet}
 
 <Layar title="Akun" back="/pengaturan" footer={kaki}>
-	<HeroAngka label="Total saldo" value={formatRupiah(data.accounts.reduce((s, a) => s + a.balance, 0))} />
+	{#snippet actions()}<Mata />{/snippet}
+	<HeroAngka label="Total saldo" value={rupiah(data.accounts.reduce((s, a) => s + a.balance, 0))} />
 	<div class="daftar">
 		{#each data.accounts as a, i (a.id)}
-			<Baris garis={i > 0} name={a.name} sub={types[a.type]} icon={icons[a.type]} value={formatRupiah(a.balance)} onclick={() => open(a)} />
+			<Baris garis={i > 0} name={a.name} sub={types[a.type]} icon={icons[a.type]} value={rupiah(a.balance)} onclick={() => open(a)} />
 		{:else}
 			<p>Belum ada akun. Tambahkan rekening, e-wallet, atau uang tunaimu, lengkap dengan saldonya sekarang.</p>
 		{/each}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rupiah } from '#lib/client/privacy.svelte.js';
 	import { goto } from '$app/navigation';
 	import { untrack } from 'svelte';
 	import Baris from '#lib/components/Baris.svelte';
@@ -7,8 +8,8 @@
 	import Ikon from '#lib/components/Ikon.svelte';
 	import KartuMelayang from '#lib/components/KartuMelayang.svelte';
 	import Layar from '#lib/components/Layar.svelte';
+	import Mata from '#lib/components/Mata.svelte';
 	import { formatDate } from '#lib/domain/date.js';
-	import { formatRupiah } from '#lib/domain/money.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -35,7 +36,7 @@
 		[t.note ? t.category : null, t.toAccount ? `${t.account} ke ${t.toAccount}` : t.account, t.goal && (t.note || t.type === 'expense') ? `dana ${t.goal}` : null]
 			.filter(Boolean)
 			.join(', ');
-	const amount = (t: Item) => (t.type === 'expense' ? formatRupiah(-t.amount) : t.type === 'income' ? `+${formatRupiah(t.amount)}` : formatRupiah(t.amount));
+	const amount = (t: Item) => (t.type === 'expense' ? rupiah(-t.amount) : t.type === 'income' ? `+${rupiah(t.amount)}` : rupiah(t.amount));
 </script>
 
 {#snippet kaki()}
@@ -46,12 +47,13 @@
 {/snippet}
 
 <Layar title="Riwayat" back="/ringkasan" footer={kaki}>
-	<HeroAngka label="Keluar minggu ini" value={formatRupiah(data.week.total)} />
+	{#snippet actions()}<Mata />{/snippet}
+	<HeroAngka label="Keluar minggu ini" value={rupiah(data.week.total)} />
 	{#if data.week.top}
 		<div class="sorot">
 			<KartuMelayang>
 				<p class="sub redup">Paling banyak untuk {data.week.top.name}</p>
-				<p class="title">{formatRupiah(data.week.top.total)}</p>
+				<p class="title">{rupiah(data.week.top.total)}</p>
 			</KartuMelayang>
 		</div>
 	{/if}

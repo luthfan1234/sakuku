@@ -44,6 +44,19 @@ export function dailyAllowance(remaining: number, today: string, spentToday = 0,
 	return Math.floor((remaining + spentToday) / days) - spentToday;
 }
 
+/**
+ * Sisa jatah hari ini untuk satu kategori. Kategori yang dibuat di tengah minggu atau bulan paling banyak mendapat
+ * rata-ratanya, supaya anggaran sebulan tidak menumpuk di beberapa hari terakhir.
+ */
+export function categoryAllowance(
+	c: { budget: number; spent: number; spentToday: number; period: BudgetPeriod; createdOn: string },
+	today: string
+): number {
+	const daily = dailyAllowance(c.budget - c.spent, today, c.spentToday, c.period);
+	if (c.createdOn <= budgetRange(today, c.period).start) return daily;
+	return Math.min(daily, averagePerDay(c.budget, today, c.period) - c.spentToday);
+}
+
 /** Tanggal 1 pada bulan yang berjarak `offset` dari bulan `date`. */
 export function monthStart(date: string, offset = 0): string {
 	const [year, month] = date.split('-').map(Number);

@@ -26,6 +26,8 @@ export const categories = sqliteTable(
 		// Nama kolomnya dari saat batas hanya per bulan. Sekarang jangkanya ada di budget_period.
 		budget: integer('monthly_budget'),
 		budgetPeriod: text('budget_period', { enum: ['month', 'week'] }).notNull().default('month'),
+		/** Batasnya dibagi jadi jatah per hari. Mati untuk yang dibayar sekaligus, seperti pulsa. */
+		perDay: integer('per_day', { mode: 'boolean' }).notNull().default(false),
 		archivedAt: text('archived_at'),
 		createdAt: createdAt()
 	},
@@ -36,7 +38,8 @@ export const categories = sqliteTable(
 			'categories_budget',
 			sql`monthly_budget IS NULL OR (monthly_budget > 0 AND kind = 'expense')`
 		),
-		check('categories_budget_period', sql`budget_period IN ('month','week')`)
+		check('categories_budget_period', sql`budget_period IN ('month','week')`),
+		check('categories_per_day', sql`per_day IN (0,1)`)
 	]
 );
 

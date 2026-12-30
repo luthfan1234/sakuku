@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rupiah } from '#lib/client/privacy.svelte.js';
 	import { formatRupiah } from '#lib/domain/money.js';
 	import Lembar from './Lembar.svelte';
 
@@ -21,8 +22,8 @@
 	}
 	const note = (g: Goal) =>
 		g.balance >= amount
-			? `Terkumpul ${formatRupiah(g.balance)}`
-			: `Kurang ${formatRupiah(amount - Math.max(0, g.balance))}, sisanya dari tabungan`;
+			? `Terkumpul ${rupiah(g.balance)}`
+			: `Kurang ${rupiah(amount - Math.max(0, g.balance))}, sisanya dari tabungan`;
 </script>
 
 <Lembar bind:this={sheet} label="Dibayar dari mana?">

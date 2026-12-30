@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql, type SQL } from 'drizzle-orm';
 import { addDays, periodFor } from '#lib/domain/date.js';
 import { accountBalance, assetsTowardTarget, goalBalance, type Entry } from '#lib/domain/balance.js';
-import { budgetRange, dailyAllowance, monthStart, weekStart } from '#lib/domain/summary.js';
+import { budgetRange, categoryAllowance, monthStart, weekStart } from '#lib/domain/summary.js';
 import { nextOccurrence } from '#lib/domain/schedule.js';
 import type { TransactionInput, TransactionLinks } from '#lib/domain/transaction.js';
 import type { Db } from './db/index.js';
@@ -233,11 +233,15 @@ export function listCategories(db: Db, date: string) {
 			icon: c.icon,
 			budget: c.budget,
 			period: c.budgetPeriod,
+			perDay: c.perDay,
 			spent: c.spent,
 			spentToday: c.spentToday,
 			remaining: c.budget == null ? null : c.budget - c.spent,
-			/** Sisa jatah hari ini. Negatif berarti lewat. */
-			daily: c.budget == null ? 0 : dailyAllowance(c.budget - c.spent, date, c.spentToday, c.budgetPeriod)
+			/** Sisa jatah hari ini. Negatif berarti lewat, 0 jika tidak dibagi per hari. */
+			daily:
+				c.budget == null || !c.perDay
+					? 0
+					: categoryAllowance({ ...c, budget: c.budget, period: c.budgetPeriod, createdOn: c.createdAt.slice(0, 10) }, date)
 		}))
 		.sort((a, b) => (usage.get(b.id) ?? 0) - (usage.get(a.id) ?? 0));
 }

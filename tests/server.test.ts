@@ -42,7 +42,7 @@ beforeEach(() => {
 });
 
 it('batas mingguan mulai lagi setiap Senin', () => {
-	db.update(categories).set({ budget: 210_000, budgetPeriod: 'week' }).where(eq(categories.id, makan)).run();
+	db.update(categories).set({ budget: 210_000, budgetPeriod: 'week', perDay: true }).where(eq(categories.id, makan)).run();
 	const read = (date: string) => listCategories(db, date).find((c) => c.id === makan)!;
 	// 2027-01-18 hari Senin.
 	saveTransaction(db, input({ amount: 90_000, occurredOn: '2027-01-17' }));
@@ -51,6 +51,9 @@ it('batas mingguan mulai lagi setiap Senin', () => {
 	expect(read('2027-01-18')).toMatchObject({ spent: 20_000, spentToday: 20_000, remaining: 190_000, daily: 10_000 });
 	expect(read('2027-01-19')).toMatchObject({ spentToday: 0, remaining: 190_000, daily: 31_666 });
 	expect(read('2027-01-25')).toMatchObject({ spent: 0, remaining: 210_000, daily: 30_000 });
+	// Tidak dibagi per hari: sisanya tetap, jatahnya tidak ada.
+	db.update(categories).set({ perDay: false }).where(eq(categories.id, makan)).run();
+	expect(read('2027-01-25')).toMatchObject({ remaining: 210_000, daily: 0 });
 });
 
 describe('menyimpan transaksi', () => {

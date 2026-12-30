@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rupiah } from '#lib/client/privacy.svelte.js';
 	import { enhance } from '$app/forms';
 	import { untrack } from 'svelte';
 	import Baris from '#lib/components/Baris.svelte';
@@ -55,7 +56,7 @@
 				garis={i > 0}
 				name={r.name}
 				icon={icon(r)}
-				value={formatRupiah(r.type === 'expense' ? -r.amount : r.amount)}
+				value={rupiah(r.type === 'expense' ? -r.amount : r.amount)}
 				sub={r.pausedAt ? 'Dijeda' : `${frequencyLabel[r.frequency]}, berikutnya ${formatDateInline(r.nextDate)}${r.autoPost ? ', otomatis' : ''}`}
 				onclick={() => open(r)}
 			/>

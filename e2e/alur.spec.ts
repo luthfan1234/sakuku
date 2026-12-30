@@ -69,9 +69,28 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	await shot(page, '04b-kategori-minggu');
 	await sheet.getByRole('button', { name: 'Simpan' }).tap();
 	await expect(page.getByRole('button', { name: /^Transport (Tanpa|Rp)/ })).toContainText('Rp210.000/minggu');
+	// Dibayar sekaligus: tidak ikut jatah harian.
+	const tagihan = async (budget: string) => {
+		await page.goto('/pengaturan/kategori');
+		await page.getByRole('button', { name: /^Tagihan (Tanpa|Rp)/ }).tap();
+		await expect(sheet.getByLabel('Hitung jatah per hari')).not.toBeChecked();
+		await sheet.getByLabel('Batas').fill(budget);
+		await shot(page, '04d-kategori-tagihan');
+		await sheet.getByRole('button', { name: 'Simpan' }).tap();
+		await expect(sheet).toBeHidden();
+	};
+	await tagihan('80000');
 	await page.goto('/anggaran');
-	await expect(page.getByText('0 dari 210.000 minggu ini')).toBeVisible();
+	await expect(page.getByText('dari 210.000 minggu ini')).toBeVisible();
+	await expect(page.getByText('dari 80.000 bulan ini')).toBeVisible();
+	await expect(page.getByText('untuk Makan dan Transport')).toBeVisible();
+	await expect(page.getByText(/^Hari ini sisa/)).toHaveCount(2);
 	await shot(page, '04c-anggaran-minggu');
+	const ukuran = page.viewportSize()!;
+	await page.setViewportSize({ width: 1142, height: 760 });
+	await shot(page, '04e-anggaran-lebar');
+	await page.setViewportSize(ukuran);
+	await tagihan('');
 	await page.goto('/pengaturan/kategori');
 	await shot(page, '05-kategori');
 
@@ -343,7 +362,15 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	await page.setViewportSize({ width: 393, height: 852 });
 	await page.goto('/ringkasan');
 	await page.getByRole('button', { name: 'Sembunyikan angka' }).tap();
-	await expect(page.locator('main')).not.toContainText(/Rp\d/);
+	for (const url of ['/ringkasan', '/dana', '/anggaran', '/transaksi', '/pengaturan/akun', '/pengaturan/kategori', '/pengaturan/berulang', '/']) {
+		await page.goto(url);
+		await expect(page.locator('html[data-sembunyi]'), url).toHaveCount(0);
+		await expect(page.locator('main'), url).not.toContainText(/\d{1,3}\.\d{3}/);
+		await shot(page, `sembunyi${url.replaceAll('/', '-')}`);
+	}
+	await page.goto('/dana');
+	await page.getByRole('button', { name: 'Tampilkan angka' }).tap();
+	await expect(page.locator('main')).toContainText(/Rp\d/);
 
 	// Layar pendek (Safari dengan bilah alamat) tetap muat tanpa menggulir halaman.
 	await page.setViewportSize({ width: 375, height: 620 });

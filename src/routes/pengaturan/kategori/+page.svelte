@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { rupiah } from '#lib/client/privacy.svelte.js';
 	import { enhance } from '$app/forms';
 	import Baris from '#lib/components/Baris.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
@@ -19,6 +20,7 @@
 	let kind = $state<'expense' | 'income'>('expense');
 	let budget = $state<number | null>(null);
 	let period = $state<BudgetPeriod>('month');
+	let perDay = $state(false);
 	let icon = $state<string>('tag');
 	let shown = $state(false);
 
@@ -33,6 +35,7 @@
 		kind = c?.kind ?? 'expense';
 		budget = c?.budget ?? null;
 		period = c?.period ?? 'month';
+		perDay = c?.perDay ?? false;
 		icon = c?.icon ?? 'tag';
 		shown = false;
 		sheet?.open();
@@ -61,13 +64,13 @@
 {/snippet}
 
 <Layar title="Kategori" back="/pengaturan" footer={kaki}>
-	<HeroAngka label={weekly ? 'Kira-kira per bulan' : 'Anggaran per bulan'} value={formatRupiah(Math.round(monthly))} />
+	<HeroAngka label={weekly ? 'Kira-kira per bulan' : 'Anggaran per bulan'} value={rupiah(Math.round(monthly))} />
 	<div class="daftar">
 		{#each groups as g (g.title)}
 			{#if g.items.length}
 				<h2 class="title">{g.title}</h2>
 				{#each g.items as c, i (c.id)}
-					<Baris garis={i > 0} name={c.name} icon={c.icon} value={c.budget == null ? (c.kind === 'expense' ? 'Tanpa batas' : '') : `${formatRupiah(c.budget)}/${c.period === 'week' ? 'minggu' : 'bulan'}`} onclick={() => open(c)} />
+					<Baris garis={i > 0} name={c.name} icon={c.icon} value={c.budget == null ? (c.kind === 'expense' ? 'Tanpa batas' : '') : `${rupiah(c.budget)}/${c.period === 'week' ? 'minggu' : 'bulan'}`} onclick={() => open(c)} />
 				{/each}
 			{/if}
 		{/each}
@@ -96,7 +99,8 @@
 						<select name="period" bind:value={period}><option value="week">Per minggu</option><option value="month">Per bulan</option></select>
 					</label>
 				</div>
-				{#if budget}
+				<label class="isian">Hitung jatah per hari<input type="checkbox" name="perDay" bind:checked={perDay} /></label>
+				{#if budget && perDay}
 					<p class="sub redup">Kira-kira {formatRupiah(averagePerDay(budget, data.date, period))} per hari.{period === 'week' ? ' Mulai lagi setiap Senin.' : ''}</p>
 				{/if}
 			{/if}

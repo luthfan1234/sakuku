@@ -29,7 +29,7 @@ function read(form: FormData) {
 	const name = String(form.get('name') ?? '').trim().slice(0, 40);
 	const icon = categoryIcons.find((i) => i === form.get('icon')) ?? 'dots';
 	const budgetPeriod = form.get('period') === 'week' ? ('week' as const) : ('month' as const);
-	return { name, icon, budget: money(form, 'budget'), budgetPeriod };
+	return { name, icon, budget: money(form, 'budget'), budgetPeriod, perDay: form.get('perDay') === 'on' };
 }
 const isDuplicate = (e: unknown) => e instanceof Error && /UNIQUE/.test(`${e.message} ${e.cause}`);
 const DUPLICATE = 'Nama itu sudah dipakai, mungkin oleh kategori yang sudah diarsipkan.';
@@ -38,20 +38,20 @@ export const actions: Actions = {
 	starter: () => {
 		getDb()
 			.insert(categories)
-			.values(STARTER.map(([name, kind, icon]) => ({ id: randomUUID(), name, kind, icon })))
+			.values(STARTER.map(([name, kind, icon]) => ({ id: randomUUID(), name, kind, icon, perDay: icon === 'food' || icon === 'move' })))
 			.onConflictDoNothing()
 			.run();
 	},
 
 	add: async ({ request }) => {
 		const form = await request.formData();
-		const { name, icon, budget, budgetPeriod } = read(form);
+		const { name, icon, budget, budgetPeriod, perDay } = read(form);
 		const kind = form.get('kind') === 'income' ? 'income' : 'expense';
 		if (!name || budget === undefined) return fail(400, { message: 'Isi nama kategori.' });
 		try {
 			getDb()
 				.insert(categories)
-				.values({ id: randomUUID(), name, kind, icon, budget: kind === 'expense' ? budget || null : null, budgetPeriod })
+				.values({ id: randomUUID(), name, kind, icon, budget: kind === 'expense' ? budget || null : null, budgetPeriod, perDay: kind === 'expense' && perDay })
 				.run();
 		} catch (e) {
 			if (!isDuplicate(e)) throw e;
@@ -61,14 +61,14 @@ export const actions: Actions = {
 
 	save: async ({ request }) => {
 		const form = await request.formData();
-		const { name, icon, budget, budgetPeriod } = read(form);
+		const { name, icon, budget, budgetPeriod, perDay } = read(form);
 		if (!name || budget === undefined) return fail(400, { message: 'Isi nama kategori.' });
 		const db = getDb();
 		const old = db.select().from(categories).where(eq(categories.id, String(form.get('id')))).get();
 		if (!old) return fail(400, { message: 'Kategori tidak ditemukan.' });
 		try {
 			db.update(categories)
-				.set({ name, icon, budget: old.kind === 'expense' ? budget || null : null, budgetPeriod })
+				.set({ name, icon, budget: old.kind === 'expense' ? budget || null : null, budgetPeriod, perDay: old.kind === 'expense' && perDay })
 				.where(eq(categories.id, old.id))
 				.run();
 		} catch (e) {

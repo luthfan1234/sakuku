@@ -13,8 +13,6 @@ export const load: PageServerLoad = () => {
 		.sort((a, b) => b.spent / b.budget - a.spent / a.budget);
 	return {
 		budgets,
-		spentToday: budgets.reduce((a, c) => a + c.spentToday, 0),
-		daily: budgets.reduce((a, c) => a + c.daily, 0),
 		free: expense.filter((c) => c.budget == null && c.spent > 0)
 	};
 };

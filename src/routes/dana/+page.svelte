@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { angka, isHidden, rupiah } from '#lib/client/privacy.svelte.js';
 	import { refreshAll } from '$app/navigation';
 	import { request } from '#lib/client/api.js';
 	import { newId } from '#lib/client/id.js';
@@ -6,12 +7,12 @@
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Ikon from '#lib/components/Ikon.svelte';
 	import Layar from '#lib/components/Layar.svelte';
+	import Mata from '#lib/components/Mata.svelte';
 	import Lembar from '#lib/components/Lembar.svelte';
 	import Nominal from '#lib/components/Nominal.svelte';
 	import Ruas from '#lib/components/Ruas.svelte';
 	import { monthsToTarget } from '#lib/domain/balance.js';
 	import { today } from '#lib/domain/date.js';
-	import { formatNumber, formatRupiah } from '#lib/domain/money.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -76,20 +77,21 @@
 {#snippet kaki()}
 	{#if current && current.balance < current.target}
 		<button class="tombol" onclick={deposit}>
-			{step(current) ? `Setor ${formatRupiah(step(current)!)} ke ${current.name}` : `Setor ke ${current.name}`}
+			{step(current) && !isHidden() ? `Setor ${rupiah(step(current)!)} ke ${current.name}` : `Setor ke ${current.name}`}
 		</button>
 	{/if}
 {/snippet}
 
 <Layar title="Dana" tab dua footer={current && current.balance < current.target ? kaki : undefined}>
 	{#snippet actions()}
+		<Mata />
 		{#if data.accounts.length}<a class="bulat" href="/dana/baru" aria-label="Buat dana"><Ikon name="plus" /></a>{/if}
 	{/snippet}
 
 	<div class="kolom">
 	{#if data.assets}
 		{const a = $derived(data.assets)}
-		<HeroAngka label="Menuju {formatRupiah(a.target)}" value={formatRupiah(a.saved)} />
+		<HeroAngka label="Menuju {rupiah(a.target)}" value={rupiah(a.saved)} />
 		<div class="jalan">
 			<svg viewBox="0 0 361 240" role="img" aria-label="{reached} persen dari target aset">
 				<path bind:this={path} d={curve} fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="16" stroke-linecap="round" />
@@ -117,7 +119,7 @@
 	{/if}
 
 	{#each data.short as s (s.name)}
-		<p class="kartu peringatan sub tebal">Saldo {s.name} kurang {formatRupiah(s.by)} untuk semua dana di dalamnya.</p>
+		<p class="kartu peringatan sub tebal">Saldo {s.name} kurang {rupiah(s.by)} untuk semua dana di dalamnya.</p>
 	{/each}
 
 	</div>
@@ -134,7 +136,7 @@
 				>
 					{#snippet below()}
 						<Ruas percent={percent(g.balance, g.target)} tinggi={8} />
-						<span class="sub redup rinci angka"><span>{formatNumber(g.balance)} dari {formatNumber(g.target)}</span><span>{eta(g.target, g.balance, g.monthly)}</span></span>
+						<span class="sub redup rinci angka"><span>{angka(g.balance)} dari {angka(g.target)}</span><span>{eta(g.target, g.balance, g.monthly)}</span></span>
 					{/snippet}
 				</Baris>
 				<a href="/dana/{g.id}" aria-label="Ubah {g.name}"><Ikon name="next" size={18} /></a>
@@ -159,7 +161,7 @@
 				<label class="isian">
 					Dari akun
 					<select bind:value={from}>
-						{#each sources as a (a.id)}<option value={a.id}>{a.name} ({formatRupiah(a.balance)})</option>{/each}
+						{#each sources as a (a.id)}<option value={a.id}>{a.name} {isHidden() ? '' : `(${rupiah(a.balance)})`}</option>{/each}
 					</select>
 				</label>
 				{#if error}<p class="salah sub tebal" role="alert">{error}</p>{/if}

@@ -15,6 +15,7 @@
 		<script>
 			// Pasang tema pilihan sebelum halaman digambar. Lihat src/lib/client/theme.ts.
 			try {
+				if (localStorage.getItem('sembunyi') === '1') document.documentElement.dataset.sembunyi = '';
 				const tema = localStorage.getItem('tema');
 				if (tema === 'light' || tema === 'dark') {
 					document.documentElement.dataset.tema = tema;

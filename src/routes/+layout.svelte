@@ -1,6 +1,8 @@
 <script lang="ts">
 	import '../app.css';
 	import { page } from '$app/state';
+	import { onMount, tick } from 'svelte';
+	import { readHidden } from '#lib/client/privacy.svelte.js';
 	import Ikon from '#lib/components/Ikon.svelte';
 	import type { LayoutProps } from './$types';
 
@@ -12,6 +14,11 @@
 		{ href: '/dana', label: 'Dana', icon: 'flag', isi: ['/dana'] },
 		{ href: '/ringkasan', label: 'Ringkasan', icon: 'bars', isi: ['/transaksi', '/pengaturan'] }
 	];
+	onMount(async () => {
+		readHidden();
+		await tick();
+		delete document.documentElement.dataset.sembunyi;
+	});
 	const path = $derived(page.url.pathname);
 	const utama = $derived(tabs.some((t) => t.href === path));
 </script>

@@ -407,9 +407,15 @@ dialog .isian {
 		padding: 12px 24px 20px;
 		border: 1px solid var(--tepi);
 		border-radius: 28px;
-		background: var(--kaca);
+		/* Hampir padat, supaya teksnya terbaca di atas bagian hero yang biru tua. */
+		background: color-mix(in srgb, var(--card) 90%, transparent);
 		box-shadow: var(--kilau), 0 10px 28px rgba(14, 60, 170, 0.12);
 	}
+}
+
+/* Angka disembunyikan: kabur sampai +layout.svelte siap menutupnya. */
+:root[data-sembunyi] .layar {
+	filter: blur(14px);
 }
 
 .sr {

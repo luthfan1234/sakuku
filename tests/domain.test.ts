@@ -7,7 +7,7 @@ import { toCsv } from '#lib/domain/csv.js';
 import { matchAccount, parseAmount, parseNotification, readNotificationBody } from '#lib/domain/notification.js';
 import { parseReceipt } from '#lib/domain/receipt.js';
 import { nextOccurrence, occurrence } from '#lib/domain/schedule.js';
-import { averagePerDay, budgetRange, budgetStatus, dailyAllowance, monthStart, savingsRate, weekStart } from '#lib/domain/summary.js';
+import { averagePerDay, budgetRange, budgetStatus, categoryAllowance, dailyAllowance, monthStart, savingsRate, weekStart } from '#lib/domain/summary.js';
 
 it('kalender mulai hari Senin', () => {
 	// 1 Desember 2026 hari Selasa, 1 Februari 2027 hari Senin, 1 Agustus 2027 hari Minggu.
@@ -123,6 +123,13 @@ describe('anggaran dan ringkasan', () => {
 		expect(budgetRange('2027-01-24', 'week')).toEqual({ start: '2027-01-18', end: '2027-01-25' });
 		expect(budgetRange('2027-01-01', 'week')).toEqual({ start: '2026-12-28', end: '2027-01-04' });
 		expect(budgetRange('2027-01-24', 'month')).toEqual({ start: '2027-01-01', end: '2027-02-01' });
+		// Kategori baru di akhir bulan: rata-rata sebulan, bukan Rp450.000 per hari.
+		const baru = { budget: 900_000, spent: 0, spentToday: 0, period: 'month' as const, createdOn: '2026-12-30' };
+		expect(categoryAllowance(baru, '2026-12-30')).toBe(29_032);
+		expect(categoryAllowance({ ...baru, spent: 40_000, spentToday: 40_000 }, '2026-12-30')).toBe(-10_968);
+		expect(categoryAllowance({ ...baru, spent: 890_000 }, '2026-12-30')).toBe(5_000);
+		expect(categoryAllowance({ ...baru, createdOn: '2026-11-30' }, '2026-12-30')).toBe(450_000);
+		expect(categoryAllowance(baru, '2027-01-02')).toBe(30_000);
 		expect(dailyAllowance(210_000, '2027-01-18', 0, 'week')).toBe(30_000);
 		expect(dailyAllowance(190_000, '2027-01-18', 20_000, 'week')).toBe(10_000);
 		expect(dailyAllowance(190_000, '2027-01-19', 0, 'week')).toBe(31_666);

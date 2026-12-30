@@ -22,7 +22,7 @@ Mulai lebar 900 px:
 
 - Tab bar pindah ke samping kiri sebagai panel kaca, dan tampil di semua layar kecuali login.
 - Hero memenuhi lebar jendela. Isi layar maksimal 640 px di tengah.
-- Catat, Anggaran, Dana, dan Ringkasan memakai dua kolom (maksimal 1000 px): angka dan grafik di kiri, list atau tombol angka di kanan dalam satu panel kaca.
+- Catat, Anggaran, Dana, dan Ringkasan memakai dua kolom (maksimal 1000 px): angka dan grafik di kiri, list atau tombol angka di kanan dalam satu panel kaca yang hampir padat (`card` 90%), supaya teksnya terbaca di atas biru tua.
 - Lembar bawah menjadi jendela di tengah, lebar 440.
 
 ## Hero
