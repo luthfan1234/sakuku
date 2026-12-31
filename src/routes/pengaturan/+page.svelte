@@ -5,6 +5,7 @@
 	import Chip from '#lib/components/Chip.svelte';
 	import HeroAngka from '#lib/components/HeroAngka.svelte';
 	import Layar from '#lib/components/Layar.svelte';
+	import { formatDateInline } from '#lib/domain/date.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -51,6 +52,10 @@
 	<Baris name="Transaksi berulang" value={String(data.recurring)} href="/pengaturan/berulang" />
 	{#if data.archived}<Baris name="Arsip" value={String(data.archived)} href="/pengaturan/arsip" />{/if}
 	<a class="unduh" href="/ekspor.csv" download><span class="tebal">Ekspor CSV</span><span class="redup">Unduh</span></a>
+	<a class="unduh" href="/backup.db" download>
+		<span><span class="tebal">Backup lengkap</span><br /><span class="sub redup">{data.backup ? `Otomatis tiap hari, terakhir ${formatDateInline(data.backup)}` : 'Belum ada backup otomatis'}</span></span>
+		<span class="redup">Unduh</span>
+	</a>
 </Layar>
 
 <style>

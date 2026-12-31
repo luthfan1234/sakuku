@@ -2,14 +2,29 @@ import { json, redirect } from '@sveltejs/kit';
 import type { Handle, ServerInit } from '@sveltejs/kit/hooks';
 import { APP_PASSWORD_HASH, DATABASE_PATH, SESSION_SECRET } from '$app/env/private';
 import { SESSION_COOKIE, isValidSession } from '#lib/server/auth.js';
+import { backupDaily } from '#lib/server/backup.js';
 import { initDb } from '#lib/server/db/index.js';
 import { processDue } from '#lib/server/recurring.js';
 
+/** Backup yang gagal tidak boleh mematikan aplikasi. */
+function backup() {
+	try {
+		backupDaily(DATABASE_PATH);
+	} catch (e) {
+		console.error('Backup gagal:', e instanceof Error ? e.message : 'tidak diketahui');
+	}
+}
+
 // Migrasi selesai sebelum permintaan pertama dilayani.
 export const init: ServerInit = () => {
+	// Sebelum migrasi, supaya keadaan sebelum deploy ikut tersimpan jika hari ini belum ada backup.
+	backup();
 	const db = initDb(DATABASE_PATH);
 	processDue(db);
-	setInterval(() => processDue(db), 60 * 60 * 1000).unref();
+	setInterval(() => {
+		backup();
+		processDue(db);
+	}, 60 * 60 * 1000).unref();
 };
 
 const PUBLIC = new Set(['/login', '/healthz', '/api/inbox']);

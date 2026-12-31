@@ -20,6 +20,7 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	for (const [method, url] of [['post', '/api/transactions'], ['delete', '/api/queue'], ['post', '/api/receipt'], ['post', '/api/voice'], ['post', '/api/inbox']] as const)
 		expect((await request[method](url, { data: {} })).status(), url).toBe(401);
 	expect((await request.get('/ekspor.csv', { maxRedirects: 0 })).status()).not.toBe(200);
+	expect((await request.get('/backup.db', { maxRedirects: 0 })).status()).not.toBe(200);
 	await shot(page, '01-login');
 	await page.getByLabel('Kata sandi').fill('salah');
 	await page.getByRole('button', { name: 'Masuk' }).tap();
@@ -476,6 +477,9 @@ test('alur lengkap dari data kosong', async ({ page, request }) => {
 	await expect(category(page, 'Makan')).toBeInViewport();
 	await shot(page, '19-catat-pendek');
 
+	const salinan = await page.request.get('/backup.db');
+	expect(salinan.headers()['content-disposition']).toMatch(/sakuku-\d{4}-\d{2}-\d{2}\.db/);
+	expect((await salinan.body()).subarray(0, 15).toString()).toBe('SQLite format 3');
 	const csv = await (await page.request.get('/ekspor.csv')).text();
 	expect(csv.trim().split('\r\n').length).toBeGreaterThan(5);
 	expect(errors).toEqual([]);

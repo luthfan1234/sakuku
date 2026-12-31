@@ -1,8 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 import { dev } from '$app/env';
-import { AI_API_KEY, INBOX_TOKEN } from '$app/env/private';
+import { AI_API_KEY, DATABASE_PATH, INBOX_TOKEN } from '$app/env/private';
 import { today } from '#lib/domain/date.js';
 import { SESSION_COOKIE } from '#lib/server/auth.js';
+import { lastBackup } from '#lib/server/backup.js';
 import { getDb } from '#lib/server/db/index.js';
 import { activeDevices } from '#lib/server/detections.js';
 import { listRecurring } from '#lib/server/recurring.js';
@@ -20,7 +21,8 @@ export const load: PageServerLoad = () => {
 		accounts: listAccounts(db).length,
 		categories: listCategories(db, today()).length,
 		recurring: listRecurring(db).filter((r) => !r.pausedAt && !r.ended).length,
-		archived: listArchived(db).length
+		archived: listArchived(db).length,
+		backup: lastBackup(DATABASE_PATH)
 	};
 };
 

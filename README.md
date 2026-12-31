@@ -73,7 +73,7 @@ Dua jadwal di Dokploy:
 | Schedules | `0 2 * * *` | `node scripts/backup.mjs` |
 | Volume Backups | `30 2 * * *` | volume `/data`, ke penyimpanan S3 |
 
-Skrip pertama membuat salinan utuh di `/data/backups` dan menyimpan 30 hari terakhir. Yang kedua membawanya ke luar VPS. Periksa zona waktu server saat mengisi jamnya.
+Aplikasi sudah membuat salinan utuh di `/data/backups` tiap hari dan menyimpan 30 yang terakhir, jadi baris Schedules boleh dilewati. Volume Backups membawanya ke luar VPS. Periksa zona waktu server saat mengisi jamnya.
 
 Saat memulihkan, pakai file dari `backups/`, bukan `app.db` di dalam arsip, karena `app.db` disalin saat aplikasi masih berjalan:
 

@@ -1,8 +1,12 @@
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { randomUUID, scryptSync } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { parseTransaction, type TransactionInput } from '#lib/domain/transaction.js';
 import { clearAttempts, createSession, isValidSession, takeAttempt, verifyPassword } from '#lib/server/auth.js';
+import { backupDaily, downloadCopy, lastBackup } from '#lib/server/backup.js';
 import { openDb, type Db } from '#lib/server/db/index.js';
 import { accounts, categories, goals, recurring, transactions } from '#lib/server/db/schema.js';
 import { dismissDetections, listWaiting, receiveNotification } from '#lib/server/detections.js';
@@ -312,4 +316,34 @@ it('dana yang diambil dari tabungan mengurangi setoran target aset', () => {
 	expect(createGoal(db, form)).toMatch(/Kecilkan/);
 	form.set('kind', 'assets');
 	expect(createGoal(db, form)).toMatch(/sudah ada/);
+});
+
+it('backup harian bisa dipulihkan, dan hanya 30 yang disimpan', () => {
+	const folder = mkdtempSync(join(tmpdir(), 'sakuku-'));
+	const path = join(folder, 'app.db');
+	expect(backupDaily(path, '2027-01-01')).toBe(false);
+	const live = openDb(path);
+	const id = randomUUID();
+	live.insert(accounts).values({ id, name: 'Bank', type: 'bank', openingBalance: 75_000 }).run();
+	expect(lastBackup(path)).toBeNull();
+	// Data yang masih di file WAL harus ikut.
+	expect(backupDaily(path, '2027-01-01')).toBe(true);
+	expect(backupDaily(path, '2027-01-01')).toBe(false);
+	live.delete(accounts).run();
+	const restored = openDb(join(folder, 'backups', 'app-2027-01-01.db'));
+	expect(listAccounts(restored)).toMatchObject([{ id, name: 'Bank', balance: 75_000 }]);
+	restored.$client.close();
+
+	const copy = join(folder, 'unduhan.db');
+	writeFileSync(copy, downloadCopy(path));
+	const downloaded = openDb(copy);
+	expect(listAccounts(downloaded)).toEqual([]);
+	downloaded.$client.close();
+
+	for (let i = 0; i < 31; i++) backupDaily(path, `2027-02-${String(i + 1).padStart(2, '0')}`);
+	const files = readdirSync(join(folder, 'backups')).filter((f) => f.endsWith('.db'));
+	expect(files).toHaveLength(30);
+	expect(files).not.toContain('app-2027-01-01.db');
+	live.$client.close();
+	rmSync(folder, { recursive: true, force: true });
 });

@@ -121,6 +121,7 @@ Laporkan apa yang benar-benar dijalankan dan hasilnya. Jika ada yang belum dites
 - Volume permanen di `/data`, database di `/data/app.db`.
 - Migrasi berjalan saat kontainer mulai, sebelum server menerima permintaan.
 - `/healthz` memeriksa bahwa database bisa dibaca.
+- Backup harian dibuat server lewat `src/lib/server/backup.ts`, sebelum migrasi dan diperiksa tiap jam.
 - Backup memakai `VACUUM INTO` atau backup API SQLite. Jangan menyalin `app.db` langsung saat aplikasi berjalan, karena data di file WAL bisa tertinggal.
 
 Environment variable:

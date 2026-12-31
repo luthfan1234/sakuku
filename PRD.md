@@ -245,7 +245,7 @@ Alasannya: aplikasi ini dipakai satu orang di VPS yang berbagi dengan aplikasi l
 - **Kecepatan:** halaman catat siap dipakai ≤ 2 detik di jaringan 4G.
 - **Aksesibilitas:** target sentuh minimal 44×44 px, kontras teks WCAG AA.
 - **Deploy:** Docker di Dokploy, satu replika, dengan volume permanen di `/data`.
-- **Backup:** setiap hari lewat `scripts/backup.mjs`, disimpan 30 hari, lalu dibawa ke luar VPS oleh Volume Backups di Dokploy. Pemulihan harus diuji sebelum data asli dimasukkan.
+- **Backup:** aplikasi membuat satu salinan per hari di `/data/backups` dan menyimpan 30 salinan terakhir. Salinan lengkap bisa diunduh dari `/pengaturan`, dan Volume Backups di Dokploy bisa membawanya ke luar VPS. `scripts/backup.mjs` untuk menjalankannya manual. Pemulihan harus diuji sebelum data asli dimasukkan.
 
 ## 7. Model data
 
